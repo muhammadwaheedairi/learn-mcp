@@ -1,0 +1,9 @@
+name = "learn-mcp-step-02"
+main = "src/index.ts"
+compatibility_date = "2026-08-22"
+
+[[kv_namespaces]]
+binding = "NOTES"
+id = "8c84acccd99a4a4b86d7b80e4db128a5"
+
+
