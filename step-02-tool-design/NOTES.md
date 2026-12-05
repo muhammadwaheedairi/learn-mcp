@@ -52,8 +52,7 @@ Four notes tools (list_notes, get_note, create_note, delete_note) stored in a Wo
 - Tested in Claude and ChatGPT: create, list, get, delete and a not-found error all worked.
 
 ## Screenshots
-- claude.png: Claude chose create_note (request and response visible)
-- claude-1.png, claude-2.png, claude-3.png: create, list and delete flow
+- claude.png: the full flow in ChatGPT
 - chatgpt.png: the full flow in ChatGPT
 
 ## Mistakes I caught

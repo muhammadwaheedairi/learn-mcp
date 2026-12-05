@@ -33,7 +33,7 @@ const NOTE_PREFIX = "note:";
 
 /**
  * Note ids sort newest first. KV lists keys in ascending order, so the id starts
- * with a reversed timestamp (a smaller number means a newer note), followed by a
+ * with a reversed timestamp (a smaller number means a newer note), followed by
  * 8 random hex characters, so two notes saved in the same millisecond almost
  * never collide. The id stays short (22 characters) so the model copies it
  * without mistakes.
