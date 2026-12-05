@@ -7,12 +7,12 @@ This document compares a badly designed tool (`bad-design.ts`) against the well-
 | Aspect | Bad Design (`do_stuff`) | Good Design (`create_note`) |
 |--------|------------------------|----------------------------|
 | **Name** | `do_stuff` (vague, says nothing about the action) | `create_note` (verb + object) |
-| **Description** | Empty string | "Create a new note with a title and body text. Use this only when the user wants to save something new. Each call creates a separate note. Returns the new note's ID." (what it does, when to use it, side effect, return value) |
-| **Input Schema** | `z.object({ data: z.any() })` | `z.object({ title: z.string().trim().min(1).max(100).describe("A short title for the note (1 to 100 characters)."), body: z.string().trim().min(1).max(5000).describe("The main content of the note (1 to 5000 characters).") })` |
+| **Description** | Empty string | "Save a new account note with a title and body. Use this when the user tells you something worth remembering about a customer, such as a call, a promise or a follow-up date, and wants it saved. Each call creates a separate note, and there is no update tool, so to change something save a new note. Returns the new note's ID." (what it does, when to use it, usage context, side effects, return value) |
+| **Input Schema** | `z.object({ data: z.any() })` | `z.object({ title: z.string().trim().min(1).max(100).describe("A short headline, for example 'Karachi Foods wants a price list' (1 to 100 characters)."), body: z.string().trim().min(1).max(5000).describe("The note itself, in the user's words, including names, dates and next steps (1 to 5000 characters).") })` |
 | **Validation** | Manual check inside the handler (`typeof data !== "object"`), which arrays also pass | In the schema itself: trimmed, with length limits, so bad input is rejected before the handler runs |
-| **Output Schema** | None | `z.object({ id: z.string().describe("The unique identifier of the created note"), title: z.string().describe("The title of the created note") })` |
+| **Output Schema** | None | `z.object({ id: z.string().describe("The unique identifier of the created note"), title: z.string().describe("The title of the created note"), createdAt: z.string().describe("When the note was saved (ISO 8601)") })` |
 | **Annotations** | None | `readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false` |
-| **Success Response** | Plain text "Done" with no ID, so the model cannot refer to the saved note | Text `Created note '<title>' with ID <id>.` plus `structuredContent: { id, title }` |
+| **Success Response** | Plain text "Done" with no ID, so the model cannot refer to the saved note | Text `Created note '<title>' with ID <id>.` plus `structuredContent: { id, title, createdAt }` |
 | **Error Handling** | Throws raw `Error("Bad data")`, which does not tell the model what to fix | Catches storage failures and returns `{ isError: true, content: [...] }` with a recoverable message ("Wait a few seconds and try again."). The real cause goes to `console.error`, not to the model |
 
 ## Why the Good Design Gets Called Correctly More Often
