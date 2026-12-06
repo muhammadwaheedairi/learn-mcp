@@ -32,7 +32,13 @@ Skills work better across clients because they are just resources (skill://) tha
 
 ## Tests
 
-TODO
+11 tests, all passing:
+
+- **Tools (4):** Full create, list, get, and delete flow; missing ID; malformed ID; deleting twice.
+- **Resources (4):** List, read, missing note, and read after delete.
+- **Prompt (3):** Listed once, with and without a tag.
+
+**Not tested:** The list-changed notification (it only reaches clients with an open stream) and tag validation.
 
 ## Trade-offs
 
@@ -46,7 +52,15 @@ TODO
 
 ## Testing results
 
-TODO
+- **Local Inspector:** Pass
+- **Live server through the Inspector:** Pass (resources/list, resources/read, tools)
+- **Claude:** Pass. The note was attached as a resource and Claude successfully read its contents. The `summarize_notes_text` prompt also ran successfully.
+- **ChatGPT:** Pass. Successfully listed the account note, displayed its title and ID, and opened it to retrieve the full note content and structured details.
+
+## How clients show resources and prompts today
+
+- **Claude:** The attached note appeared in the conversation as a resource. Claude could inspect its source and text, and `summarize_notes_text` executed successfully. The summary identified the Friday, December 11 follow-up deadline using the note's creation date because the exact date was not explicitly written in the note.
+- **ChatGPT:** The Stockroom MCP connector successfully listed the saved note and exposed its resource URI. Opening the note returned its full content, including contact, business, request, deadline, and creation date. The note's content was accessible through the resource rather than the list operation itself.
 
 ## Reflection
 
