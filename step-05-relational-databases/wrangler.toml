@@ -1,0 +1,24 @@
+name = "learn-mcp-step-05"
+main = "src/index.ts"
+compatibility_date = "2026-08-22"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# Your deployed Worker URL. .dev.vars overrides this with http://localhost:8787 for local dev.
+BETTER_AUTH_URL = "https://learn-mcp-step-05.waheedmcp.workers.dev"
+
+# React pages built by Vite. Paths the Worker owns run the Worker first.
+[assets]
+not_found_handling = "single-page-application"
+run_worker_first = ["/mcp", "/api/*", "/.well-known/*"]
+
+[observability]
+enabled = true
+
+# D1 for auth data only.
+[[d1_databases]]
+binding = "DB"
+database_name = "learn-mcp-step-05-auth"
+database_id = "4d3482f2-8d32-4ed6-866e-b1e9647b07aa"
+migrations_dir = "migrations"

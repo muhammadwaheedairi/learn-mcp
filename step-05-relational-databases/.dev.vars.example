@@ -1,0 +1,12 @@
+# Copy to .dev.vars (git ignores it) for `npm run dev` and `npm test`.
+# Generate a secret with: npx auth secret   (or: openssl rand -base64 32)
+BETTER_AUTH_SECRET=replace-with-a-long-random-string
+BETTER_AUTH_URL=http://localhost:8787
+
+# Neon Postgres connection string (dev branch, e.g. step-05-dev)
+# Must include sslmode=require
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+
+# Neon Postgres connection string for tests (test branch, e.g. step-05-test)
+# MUST be different from DATABASE_URL to prevent tests from truncating dev data
+DATABASE_URL_TEST=postgresql://user:password@test-host/testdb?sslmode=require
