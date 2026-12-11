@@ -1,0 +1,21 @@
+# Copy to .dev.vars (git ignores it) for `npm run dev` and `npm test`.
+# Generate a secret with: npx auth secret   (or: openssl rand -base64 32)
+BETTER_AUTH_SECRET=replace-with-a-long-random-string
+BETTER_AUTH_URL=http://localhost:8787
+
+# For local Worker dev: Cloudflare reads this for the HYPERDRIVE binding.
+# Use your step-06-dev branch (direct host, not -pooler) with the stockroom_connector role.
+# MUST include the password and ?sslmode=require.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:password@ep-xxx.neon.tech/neondb?sslmode=require
+
+# For Node scripts (migrations, seeds) ONLY - the Worker never sees this.
+# Use your step-06-dev branch with the OWNER role (not stockroom_connector).
+DATABASE_URL=postgresql://owner:password@ep-xxx.neon.tech/neondb?sslmode=require
+
+# For tests ONLY - use your step-06-test branch with the OWNER role.
+# Fixtures and global setup use it. MUST be different from DATABASE_URL.
+DATABASE_URL_TEST=postgresql://owner:password@ep-xxx-test.neon.tech/neondb?sslmode=require
+
+# For tests ONLY - the same step-06-test branch, but with the stockroom_connector role.
+# The data matrix connects with this one, because the owner has BYPASSRLS.
+DATABASE_URL_TEST_CONNECTOR=postgresql://stockroom_connector:password@ep-xxx-test.neon.tech/neondb?sslmode=require

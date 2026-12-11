@@ -1,0 +1,33 @@
+name = "learn-mcp-step-06"
+main = "src/index.ts"
+compatibility_date = "2026-08-22"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[vars]
+# Your deployed Worker URL. .dev.vars overrides this with http://localhost:8787 for local dev.
+BETTER_AUTH_URL = "https://learn-mcp-step-06.waheedmcp.workers.dev"
+
+# React pages built by Vite. Paths the Worker owns run the Worker first.
+[assets]
+not_found_handling = "single-page-application"
+run_worker_first = ["/mcp", "/api/*", "/.well-known/*"]
+
+[observability]
+enabled = true
+
+# D1 for auth data only.
+[[d1_databases]]
+binding = "DB"
+database_name = "learn-mcp-step-06-auth"
+database_id = "2fa2b3e9-babe-4b9d-aa08-230b5efc6c27"
+migrations_dir = "migrations"
+
+# Hyperdrive: pooled connection to Neon.
+# The Worker connects ONLY through this binding, never directly.
+# Query caching is DISABLED because cached results don't see app.tenant_id,
+# so a cache hit could hand one company another company's rows.
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "8772943593b44e298ba9eb6c90d0a535"
