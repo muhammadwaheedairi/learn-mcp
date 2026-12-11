@@ -13,6 +13,7 @@ const SummaryInput = z
     limit: z.number().int().min(1).max(36).default(10)
       .describe("How many groups to return. Months: the most recent N. Products and customers: the top N by revenue."),
   })
+  .strict()
   .refine((v) => !v.from_date || !v.to_date || v.from_date <= v.to_date, "from_date is after to_date");
 
 // Revenue is quantity times the price at the time of sale, same as every other tool.

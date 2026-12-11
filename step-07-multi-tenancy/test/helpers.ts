@@ -38,6 +38,7 @@ export async function rpc<T = Record<string, unknown>>(
   method: string,
   params: Record<string, unknown> = {},
   as?: TestUser,
+  expectedStatus: number = 200,
 ): Promise<RpcReply<T>> {
   const user = as ?? (await me());
   const response = await getWorker().fetch(
@@ -51,7 +52,7 @@ export async function rpc<T = Record<string, unknown>>(
       body: JSON.stringify({ jsonrpc: "2.0", id: nextId++, method, params }),
     }),
   );
-  expect(response.status).toBe(200);
+  expect(response.status).toBe(expectedStatus);
 
   // The handler may answer as plain JSON or as a one-message event stream.
   // In a stream, the JSON-RPC reply is the line that starts with "data: ".

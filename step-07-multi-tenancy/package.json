@@ -11,6 +11,7 @@
     "test": "vitest run",
     "auth:generate": "auth generate --config auth.cli.ts -y --output",
     "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate:all-tenants": "tsx scripts/migrate-all-tenants.ts",
     "db:seed:my-company": "tsx scripts/seed-my-company.ts",
     "build": "vite build",
     "db:anomalies": "tsx scripts/anomaly-demo.ts"

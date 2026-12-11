@@ -7,6 +7,7 @@ import "./index.css";
 import { SignIn } from "./pages/SignIn";
 import { SelectCompany } from "./pages/SelectCompany";
 import { Consent } from "./pages/Consent";
+import { AcceptInvitation } from "./pages/AcceptInvitation";
 import { Button } from "@/components/ui/button";
 
 function Page() {
@@ -15,6 +16,8 @@ function Page() {
       return <SelectCompany />;
     case "/consent":
       return <Consent />;
+    case "/accept-invitation":
+      return <AcceptInvitation />;
     default:
       return <SignIn />;
   }

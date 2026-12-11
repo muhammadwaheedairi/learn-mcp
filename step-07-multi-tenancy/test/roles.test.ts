@@ -4,14 +4,15 @@ import { describe, expect, it } from "vitest";
 import { forTenant } from "../src/db";
 
 const run = <T>(fn: (q: (sql: string) => Promise<Record<string, unknown>[]>) => Promise<T>) =>
-  forTenant({ orgId: "roles-test" }, (client) => fn(async (sql) => (await client.query(sql)).rows));
+  forTenant({ orgId: "roles-test", tier: "shared" }, (client) => fn(async (sql) => (await client.query(sql)).rows));
 
 describe("stockroom_connector", () => {
   it("has no superuser, BYPASSRLS, CREATEROLE or CREATEDB, and is not in neon_superuser", async () => {
-    const [r] = await run((q) =>
+    const rows = await run((q) =>
       q(`SELECT rolsuper, rolbypassrls, rolcreaterole, rolcreatedb,
                 pg_has_role(rolname, 'neon_superuser', 'member') AS in_neon_superuser
          FROM pg_roles WHERE rolname = 'stockroom_connector'`));
+    const r = rows[0];
     expect(r).toEqual({
       rolsuper: false, rolbypassrls: false, rolcreaterole: false,
       rolcreatedb: false, in_neon_superuser: false,
@@ -36,7 +37,7 @@ describe("stockroom_connector", () => {
          WHERE c.relkind = 'r' AND n.nspname IN ('sales', 'staging', 'public')
            AND has_table_privilege('stockroom_connector', c.oid, 'INSERT')
          ORDER BY 1`));
-    expect(rows.map((r) => r.tbl)).toEqual(["sales.order_items", "sales.orders"]);
+    expect(rows.map((r: any) => r.tbl)).toEqual(["sales.order_items", "sales.orders"]);
   });
 
   it("the owner has no TRUNCATE right on any table either", async () => {

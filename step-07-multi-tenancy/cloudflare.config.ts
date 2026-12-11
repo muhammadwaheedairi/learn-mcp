@@ -23,11 +23,19 @@ export default defineConfig({
       // D1 for auth data only. Migrations: cf d1 migrations apply <id> --dir migrations
       DB: bindings.d1({
         name: "learn-mcp-step-07-auth",
-        id: "PLACEHOLDER_YOU_WILL_CREATE_THIS",
+        id: "14a01262-6ce2-40ae-98a1-5fac56785415",
       }),
-      // Hyperdrive to Neon, query caching disabled (a cache can't see app.tenant_id).
+      // Hyperdrive to Neon (shared tier), query caching disabled (a cache can't see app.tenant_id).
       HYPERDRIVE: bindings.hyperdrive({
-        id: "PLACEHOLDER_YOU_WILL_CREATE_THIS",
+        id: "5f429bb5107743d099b036f7a6506e41",
+      }),
+      // Hyperdrive for enterprise tier tenants (dedicated databases).
+      HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({
+        id: "e28b80a8512d4b318708fc5209f4b7cc",
+      }),
+      // KV for caching per-company settings (tenantKey(ctx, "settings"))
+      SETTINGS_CACHE: bindings.kv({
+        id: "ce1df36241d044e1b3aa6d63ec45e4cc",
       }),
     },
   },

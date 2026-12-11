@@ -18,6 +18,8 @@ import { registerOrderTools } from "./orders-tools";
 import { registerCreateOrder } from "./create-order-tool";
 import { registerSalesTools } from "./sales-tools";
 import { registerSummaryTools } from "./summary-tools";
+import { registerCompanyTools } from "./company-tools";
+import { handleAcceptInvitation } from "./accept-invitation";
 
 // Every tool here works only inside Stockroom's own data, so none of them
 // reaches the outside world.
@@ -43,7 +45,7 @@ function createServer({ authInfo }: McpRequestContext): McpServer {
       description:
         "Lists the people in the user's company (the one they connected with), with each person's name, email, role (admin or member) and when they joined. " +
         `Only company admins may use it; for anyone else it returns a permission error. Shows at most ${MEMBER_LIST_LIMIT} people.`,
-      inputSchema: z.object({}),
+      inputSchema: z.object({}).strict(),
       outputSchema: z.object({
         members: z.array(
           z.object({
@@ -89,6 +91,7 @@ function createServer({ authInfo }: McpRequestContext): McpServer {
   );
 
   // The sales tools (step 05): schema, ten fixed questions, flat vs normalized.
+  registerCompanyTools(server, caller);
   registerSalesTools(server, caller);
   registerOrderTools(server, caller);
   registerSummaryTools(server, caller);
@@ -138,6 +141,9 @@ export default {
     // /.well-known/oauth-protected-resource/mcp. The plugins answer both.
     if (pathname.startsWith("/api/auth/") || pathname.startsWith("/.well-known/")) {
       return auth.handler(request);
+    }
+    if (pathname === "/api/accept-invitation") {
+      return handleAcceptInvitation(request);
     }
     if (pathname === "/mcp") return protectedMcp(request);
     return new Response("Not Found", { status: 404 });

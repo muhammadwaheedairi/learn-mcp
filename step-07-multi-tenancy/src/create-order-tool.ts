@@ -14,12 +14,13 @@ const CreateOrderInput = z
         z.object({
           sku: z.string().min(1).max(100).describe("The product's exact SKU."),
           quantity: z.number().int().min(1).max(10000).describe("Whole units, at least 1."),
-        }),
+        }).strict(),
       )
       .min(1)
       .max(50)
       .describe("1 to 50 lines. Each SKU may appear once."),
   })
+  .strict()
   .refine(
     (v) => new Set(v.lines.map((l) => l.sku.toLowerCase())).size === v.lines.length,
     "Each SKU may appear only once. Add the quantities together.",
@@ -61,7 +62,7 @@ export function registerCreateOrder(server: McpServer, caller: Caller): void {
     async ({ customer_email, lines }) => {
       try {
         const out = await forTenant(
-          { orgId: caller.orgId },
+          caller,
           async (client) => {
             const cust = await client.query(
               `SELECT id, email FROM sales.customers WHERE org_id = $1 AND lower(email) = lower($2)`,
@@ -120,8 +121,9 @@ export function registerCreateOrder(server: McpServer, caller: Caller): void {
           },
           { write: true },
         );
-        if ("error" in out && out.error) return fail(out.error);
-        const ok = out.ok!;
+        if ("error" in out && typeof out.error === "string") return fail(out.error);
+        if (!("ok" in out)) return fail("Order creation failed unexpectedly.");
+        const ok = out.ok;
         return {
           content: [{ type: "text" as const, text: `Created order ${ok.order_number} for ${ok.customer_email}: ${ok.line_count} line(s), total ${ok.total}.` }],
           structuredContent: ok,

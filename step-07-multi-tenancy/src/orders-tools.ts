@@ -27,6 +27,7 @@ const ListOrdersInput = z
       .optional()
       .describe("The next_cursor from the previous page. Leave out for the first page."),
   })
+  .strict()
   .refine((v) => !v.from_date || !v.to_date || v.from_date <= v.to_date, "from_date is after to_date");
 
 const OrderRow = z.object({

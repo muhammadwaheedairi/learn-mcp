@@ -70,7 +70,7 @@ describe("planted bug 2: a query outside forTenant", () => {
   });
 
   it("control: through forTenant the company sees its order", async () => {
-    const n = await forTenant({ orgId: C }, async (c) => (await c.query(ORDERS)).rows[0].n as number);
+    const n = await forTenant({ orgId: C, tier: "shared" }, async (c) => (await c.query(ORDERS)).rows[0].n as number);
     expect(n).toBeGreaterThan(0);
   });
   it("the matrix CATCHES the bug: with no company set the same query sees 0 rows", async () => {
@@ -96,8 +96,8 @@ describe("planted bug 3: a query with no org_id filter", () => {
     "the matrix CANNOT catch it (%s): buggy and correct queries give the same answer",
     async (_label, org) => {
       const id = org();
-      const good = await forTenant({ orgId: id }, async (c) => (await c.query(GOOD, [id])).rows[0].n as number);
-      const buggy = await forTenant({ orgId: id }, async (c) => (await c.query(BUGGY)).rows[0].n as number);
+      const good = await forTenant({ orgId: id, tier: "shared" }, async (c) => (await c.query(GOOD, [id])).rows[0].n as number);
+      const buggy = await forTenant({ orgId: id, tier: "shared" }, async (c) => (await c.query(BUGGY)).rows[0].n as number);
       expect(buggy).toBe(good);
     },
   );

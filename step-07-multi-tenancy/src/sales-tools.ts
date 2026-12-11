@@ -21,7 +21,7 @@ const rowsSchema = z.array(z.record(z.string(), z.unknown()));
 // Every read tool runs through forTenant: one read-only transaction per call,
 // with the company set for that transaction only, from the verified caller.
 export function readOnlyQuery<T>(caller: Caller, fn: (client: Client) => Promise<T>): Promise<T> {
-  return forTenant({ orgId: caller.orgId }, fn);
+  return forTenant(caller, fn);
 }
 
 // The real error goes to our logs; the model gets a plain next step.
@@ -56,7 +56,7 @@ export function registerSalesTools(server: McpServer, caller: Caller): void {
           .describe(
             "'sales' for the normalized tables (default), 'staging' for the flat spreadsheet table.",
           ),
-      }),
+      }).strict(),
       outputSchema: z.object({
         schema: z.string(),
         tables: z.array(
@@ -170,7 +170,7 @@ export function registerSalesTools(server: McpServer, caller: Caller): void {
         "revenue_by_category, orders_by_city, average_order_value, repeat_customers, total_revenue, products_per_category, orders_per_customer. " +
         "Use it for any question about sales numbers. Revenue means quantity times the price at the time of sale. " +
         "It cannot answer anything outside these ten; for how the data is built use describe_schema.",
-      inputSchema: z.object({ question: BusinessQuestion }),
+      inputSchema: z.object({ question: BusinessQuestion }).strict(),
       outputSchema: z.object({ question: z.string(), results: rowsSchema }),
       annotations: { title: "Answer a sales question", ...readOnly },
     },
@@ -239,7 +239,7 @@ export function registerSalesTools(server: McpServer, caller: Caller): void {
         "plus the anomalies found in the user's own flat data. " +
         "Use it when the user asks why the spreadsheet was a problem or why the data was redesigned. " +
         "For just the answer to a sales question use answer_business_question.",
-      inputSchema: z.object({ question: BusinessQuestion }),
+      inputSchema: z.object({ question: BusinessQuestion }).strict(),
       outputSchema: z.object({
         question: z.string(),
         verdict: z.enum(["correct", "fragile", "wrong", "failed"]),
