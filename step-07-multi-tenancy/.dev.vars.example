@@ -20,6 +20,11 @@ DATABASE_URL_TEST=postgresql://owner:password@ep-xxx-test.neon.tech/neondb?sslmo
 # The data matrix connects with this one, because the owner has BYPASSRLS.
 DATABASE_URL_TEST_CONNECTOR=postgresql://stockroom_connector:password@ep-xxx-test.neon.tech/neondb?sslmode=require
 
+# For tests ONLY - enterprise tier test database with stockroom_connector role.
+# If you have an enterprise tenant in your tests, point this at a separate test database.
+# If you don't test enterprise tier, you can point it at the same test branch as DATABASE_URL_TEST_CONNECTOR.
+DATABASE_URL_TEST_CONNECTOR_ENTERPRISE=postgresql://stockroom_connector:password@ep-xxx-enterprise-test.neon.tech/neondb?sslmode=require
+
 # For scripts/migrate-all-tenants.ts - the shared database with OWNER role.
 # If not set, falls back to DATABASE_URL.
 MIGRATION_DATABASE_URL_SHARED=postgresql://owner:password@ep-xxx.neon.tech/neondb?sslmode=require

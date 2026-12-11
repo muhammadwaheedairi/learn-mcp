@@ -2,7 +2,7 @@
 // Three pages, so a plain switch on the path instead of a router library.
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BarChart3, Check, Copy, Database, ShieldCheck, Store } from "lucide-react";
+import { BarChart3, Check, Copy, ShieldCheck, Store, Users } from "lucide-react";
 import "./index.css";
 import { SignIn } from "./pages/SignIn";
 import { SelectCompany } from "./pages/SelectCompany";
@@ -26,9 +26,9 @@ function Page() {
 const TAGLINE = "Your team's orders and sales, inside Claude and ChatGPT.";
 
 const features = [
-  { icon: BarChart3, title: "Orders and summaries in your chat", text: "Page through orders, filter them, and get sales totals by month, product or customer." },
-  { icon: Database, title: "Record new orders", text: "Create an order from a chat. It is checked first, then saved completely or not at all." },
-  { icon: ShieldCheck, title: "Private to your company", text: "The database itself keeps each company's rows apart, even if a query has a bug." },
+  { icon: BarChart3, title: "Orders and summaries in your chat", text: "Page through orders, filter them, record new ones, and get sales totals by month, product or customer." },
+  { icon: Users, title: "Teams, roles and settings", text: "Admins set company settings and invite or remove people. Members keep to their own work." },
+  { icon: ShieldCheck, title: "Every company kept apart", text: "One server serves many companies. Each one's data stays private, and a large company can have its own database." },
 ];
 
 function Brand() {

@@ -16,9 +16,12 @@ ALTER TABLE public.company_settings ENABLE ROW LEVEL SECURITY;
 -- FORCE applies the policies to the table's owner too
 ALTER TABLE public.company_settings FORCE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS company_settings_isolation ON public.company_settings;
+
 CREATE POLICY company_settings_isolation ON public.company_settings
   USING (org_id = current_setting('app.tenant_id', true))
   WITH CHECK (org_id = current_setting('app.tenant_id', true));
 
 -- Grant to the connector role (no BYPASSRLS, so RLS always applies)
+GRANT USAGE ON SCHEMA public TO stockroom_connector;
 GRANT SELECT, INSERT, UPDATE ON public.company_settings TO stockroom_connector;

@@ -21,12 +21,13 @@ beforeAll(async () => {
 describe("migrations", () => {
   it("were applied once, in order (global setup also ran them twice)", async () => {
     const names = await db(async (c) => (await c.query("SELECT name FROM public.schema_migrations ORDER BY name")).rows.map((r) => r.name));
-    expect(names).toHaveLength(8);
+    expect(names).toHaveLength(9);
     expect(names[0]).toBe("0001_flat_sales.sql");
     expect(names[4]).toBe("0005_drop_intermediate_tables.sql");
     expect(names[5]).toBe("0006_connector_role.sql");
     expect(names[6]).toBe("0007_row_level_security.sql");
     expect(names[7]).toBe("0008_no_truncate.sql");
+    expect(names[8]).toBe("0009_company_settings.sql");
   });
 
   it("left only the five sales tables and the flat spreadsheet", async () => {

@@ -1,6 +1,6 @@
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
-import { testConnectorUrl, testDatabaseUrl } from "./test/neon-guard";
+import { testConnectorUrl, testConnectorUrlEnterprise, testDatabaseUrl } from "./test/neon-guard";
 
 // Runs the tests inside the real Workers runtime (workerd), not in Node,
 // using the same cloudflare.config.ts as `cf dev` and `cf deploy`.
@@ -13,12 +13,17 @@ export default defineConfig(async () => {
   // The Worker reaches Neon only through its HYPERDRIVE binding, as the
   // stockroom_connector role (no BYPASSRLS), on the test branch.
   const testConnector = testConnectorUrl();
+  // Enterprise tier uses a separate Hyperdrive binding (may point to same test DB)
+  const testConnectorEnterprise = testConnectorUrlEnterprise();
   return {
     plugins: [
       cloudflareTest({
         config: true,
         miniflare: {
-          hyperdrives: { HYPERDRIVE: testConnector },
+          hyperdrives: {
+            HYPERDRIVE: testConnector,
+            HYPERDRIVE_ENTERPRISE: testConnectorEnterprise,
+          },
           // Fixed test values, so tests never depend on your .dev.vars.
           bindings: {
             BETTER_AUTH_URL: "http://localhost:8787",

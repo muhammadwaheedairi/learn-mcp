@@ -7,6 +7,7 @@ import type { BetterAuthOptions } from "better-auth";
 import { jwt, organization } from "better-auth/plugins";
 import { mcp } from "@better-auth/mcp";
 import { cimd } from "@better-auth/cimd";
+import { sso } from "@better-auth/sso";
 import {
   allowedClientMetadataUrl,
   fetchAllowedClientMetadata,
@@ -133,6 +134,21 @@ export function authOptions({ baseURL, membershipsOf }: AuthSettings) {
       organization({
         creatorRole: "admin",
         allowUserToCreateOrganization: true,
+      }),
+
+      // Single sign-on: let organizations link their own OIDC or SAML identity
+      // provider, so their staff sign in with company accounts. When a user
+      // signs in through an org-linked provider, they land in that
+      // organization as a member (never admin - admins must be promoted manually).
+      sso({
+        organizationProvisioning: {
+          // Always provision new SSO users as members, never admin
+          defaultRole: "member",
+        },
+        // Verify that user's email domain matches the provider's configured domain
+        domainVerification: {
+          enabled: true,
+        },
       }),
 
       // The OAuth 2.1 authorization server for MCP. It replaces the plain

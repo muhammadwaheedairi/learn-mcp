@@ -39,3 +39,23 @@ export function testConnectorUrl(): string {
   }
   return raw;
 }
+
+// The connection for the enterprise tier HYPERDRIVE_ENTERPRISE binding in tests.
+// Points at a separate enterprise test database (or the same test branch if you
+// don't have a dedicated enterprise database for testing).
+export function testConnectorUrlEnterprise(): string {
+  const raw = process.env.DATABASE_URL_TEST_CONNECTOR_ENTERPRISE;
+  if (!raw) {
+    // If not set, fall back to the shared test connector (same database, enterprise tier is just a flag)
+    console.warn("DATABASE_URL_TEST_CONNECTOR_ENTERPRISE not set, falling back to DATABASE_URL_TEST_CONNECTOR for enterprise tests");
+    return testConnectorUrl();
+  }
+  const url = new URL(raw);
+  if (decodeURIComponent(url.username) !== "stockroom_connector") {
+    throw new Error("DATABASE_URL_TEST_CONNECTOR_ENTERPRISE must use the stockroom_connector role, not the owner.");
+  }
+  if (!url.password) {
+    throw new Error("DATABASE_URL_TEST_CONNECTOR_ENTERPRISE has no password.");
+  }
+  return raw;
+}
