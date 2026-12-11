@@ -25,13 +25,22 @@ let nextId = 1;
 let defaultUser: Promise<TestUser> | undefined;
 export const me = () => (defaultUser ??= newUser("me"));
 
+// Returns the Worker's default export or throws a clear error if it's undefined.
+// This check catches module-level issues early rather than failing with "undefined is not a function".
+export function getWorker() {
+  if (!exports.default) {
+    throw new Error("Worker module default export is undefined. Check that the Worker compiled successfully.");
+  }
+  return exports.default;
+}
+
 export async function rpc<T = Record<string, unknown>>(
   method: string,
   params: Record<string, unknown> = {},
   as?: TestUser,
 ): Promise<RpcReply<T>> {
   const user = as ?? (await me());
-  const response = await exports.default.fetch(
+  const response = await getWorker().fetch(
     new Request("https://example.com/mcp", {
       method: "POST",
       headers: {

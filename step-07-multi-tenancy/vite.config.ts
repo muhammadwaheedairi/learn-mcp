@@ -4,7 +4,13 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cloudflare()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    cloudflare({
+      configPath: "./cloudflare.config.ts",
+    }),
+  ],
   resolve: {
     alias: {
       "@": new URL("./web", import.meta.url).pathname,

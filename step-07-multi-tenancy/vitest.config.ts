@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 import { testConnectorUrl, testDatabaseUrl } from "./test/neon-guard";
 
 // Runs the tests inside the real Workers runtime (workerd), not in Node,
-// using the same wrangler.toml as `wrangler dev` and `wrangler deploy`.
+// using the same cloudflare.config.ts as `cf dev` and `cf deploy`.
 export default defineConfig(async () => {
   // Read the D1 migrations here (in Node) and hand them to the test setup
   // file, which applies them to the test copy of the auth database.
@@ -16,7 +16,7 @@ export default defineConfig(async () => {
   return {
     plugins: [
       cloudflareTest({
-        wrangler: { configPath: "./wrangler.toml" },
+        config: true,
         miniflare: {
           hyperdrives: { HYPERDRIVE: testConnector },
           // Fixed test values, so tests never depend on your .dev.vars.

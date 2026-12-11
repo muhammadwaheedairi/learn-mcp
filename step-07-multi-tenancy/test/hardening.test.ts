@@ -1,6 +1,6 @@
 // The fixes from the security review (prompt 8).
-import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { getWorker } from "./helpers";
 import { allowedClientMetadataUrl } from "../src/allowed-clients";
 
 describe("client allowlist", () => {
@@ -17,13 +17,13 @@ describe("client allowlist", () => {
 
 describe("auth API", () => {
   it("has no /token route (session JWTs are off)", async () => {
-    const response = await exports.default.fetch("http://localhost:8787/api/auth/token");
+    const response = await getWorker().fetch("http://localhost:8787/api/auth/token");
     expect(response.status).toBe(404);
   });
 
   it("allows 5 sign-in attempts a minute per IP, then answers 429", async () => {
     const attempt = () =>
-      exports.default.fetch(
+      getWorker().fetch(
         new Request("http://localhost:8787/api/auth/sign-in/email", {
           method: "POST",
           headers: {

@@ -1,11 +1,11 @@
-import { exports, env } from "cloudflare:workers";
+import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { rpc } from "./helpers";
+import { getWorker, rpc } from "./helpers";
 import { newUser, tokenFor } from "./users";
 
 // A raw tools/list call with whatever Authorization header we choose.
 function callMcp(authorization?: string) {
-  return exports.default.fetch(
+  return getWorker().fetch(
     new Request("https://example.com/mcp", {
       method: "POST",
       headers: {
@@ -63,13 +63,13 @@ describe("/mcp requires a token", () => {
 describe("the discovery documents", () => {
   it("point clients at our auth server and say we take CIMD, not DCR", async () => {
     const resource = await (
-      await exports.default.fetch("http://localhost:8787/.well-known/oauth-protected-resource/mcp")
+      await getWorker().fetch("http://localhost:8787/.well-known/oauth-protected-resource/mcp")
     ).json<{ resource: string; authorization_servers: string[] }>();
     expect(resource.resource).toBe("http://localhost:8787/mcp");
     expect(resource.authorization_servers).toEqual(["http://localhost:8787/api/auth"]);
 
     const server = await (
-      await exports.default.fetch("http://localhost:8787/.well-known/oauth-authorization-server/api/auth")
+      await getWorker().fetch("http://localhost:8787/.well-known/oauth-authorization-server/api/auth")
     ).json<Record<string, unknown>>();
     expect(server.client_id_metadata_document_supported).toBe(true);
     expect(server.registration_endpoint).toBeUndefined();

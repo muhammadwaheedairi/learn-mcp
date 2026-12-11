@@ -4,7 +4,7 @@ import { env } from "cloudflare:workers";
 import { Client } from "pg";
 
 export async function db<T>(fn: (client: Client) => Promise<T>): Promise<T> {
-  const client = new Client({ connectionString: env.DATABASE_URL, connectionTimeoutMillis: 10_000 });
+  const client = new Client({ connectionString: env.DATABASE_URL_TEST, connectionTimeoutMillis: 10_000 });
   client.on("error", (err) => console.error("pg client error:", err.message));
   await client.connect();
   try {

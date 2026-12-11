@@ -20,6 +20,6 @@ export const auth = betterAuth({
   // Better Auth has a built-in D1 dialect: the binding is the whole setup.
   database: env.DB,
   // Signs session cookies and encrypts stored secrets. Never in git:
-  // .dev.vars locally, `wrangler secret put BETTER_AUTH_SECRET` in production.
+  // .dev.vars locally, `cf workers secrets update BETTER_AUTH_SECRET` in production.
   secret: env.BETTER_AUTH_SECRET,
 });
