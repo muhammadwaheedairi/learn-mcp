@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { callTool, rpc } from "./helpers";
-import { newUser, type TestUser } from "./users";
+import { callTool, rpc } from "../helpers";
+import { newUser, type TestUser } from "../users";
 
 describe("Tenant isolation: removed members", () => {
   it("rejects a removed member's token on the next call (403)", async () => {

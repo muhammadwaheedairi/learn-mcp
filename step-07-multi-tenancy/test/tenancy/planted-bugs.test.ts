@@ -1,9 +1,9 @@
 // Planted bugs (README prompt 6). Each bug lives in a scratch schema that only
 // this file creates and drops. The real tables are never touched.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { asConnector } from "./matrix-helpers";
-import { forTenant } from "../src/db";
-import { db, insertTiny } from "./neon";
+import { asConnector } from "../matrix-helpers";
+import { forTenant } from "../../src/db";
+import { db, insertTiny } from "../neon";
 
 const A = "planted-a";
 const B = "planted-b";

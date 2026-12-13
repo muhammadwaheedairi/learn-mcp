@@ -1,35 +1,35 @@
 # Copy to .dev.vars (git ignores it) for `npm run dev` and `npm test`.
-# Generate a secret with: npx auth secret   (or: openssl rand -base64 32)
+
+# Better Auth secret for signing tokens (generate with: npx auth secret)
 BETTER_AUTH_SECRET=replace-with-a-long-random-string
+
+# Better Auth base URL for local development
 BETTER_AUTH_URL=http://localhost:8787
 
-# For local Worker dev: Cloudflare reads this for the HYPERDRIVE binding.
-# Use your step-07-dev branch (direct host, not -pooler) with the stockroom_connector role.
-# MUST include the password and ?sslmode=require.
+# Hyperdrive local connection string for the shared database (stockroom_connector role)
 CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:password@ep-xxx.neon.tech/neondb?sslmode=require
 
-# For Node scripts (migrations, seeds) ONLY - the Worker never sees this.
-# Use your step-07-dev branch with the OWNER role (not stockroom_connector).
-DATABASE_URL=postgresql://owner:password@ep-xxx.neon.tech/neondb?sslmode=require
+# Development database connection string (OWNER role, for migrations and seeds)
+DATABASE_URL=postgresql://neondb_owner:password@ep-xxx.neon.tech/neondb?sslmode=require
 
-# For tests ONLY - use your step-07-test branch with the OWNER role.
-# Fixtures and global setup use it. MUST be different from DATABASE_URL.
-DATABASE_URL_TEST=postgresql://owner:password@ep-xxx-test.neon.tech/neondb?sslmode=require
+# Test database connection string (OWNER role, for test fixtures and global setup)
+DATABASE_URL_TEST=postgresql://neondb_owner:password@ep-xxx-test.neon.tech/neondb?sslmode=require
 
-# For tests ONLY - the same step-07-test branch, but with the stockroom_connector role.
-# The data matrix connects with this one, because the owner has BYPASSRLS.
+# Test database connection string (stockroom_connector role, for data matrix tests without BYPASSRLS)
 DATABASE_URL_TEST_CONNECTOR=postgresql://stockroom_connector:password@ep-xxx-test.neon.tech/neondb?sslmode=require
 
-# For tests ONLY - enterprise tier test database with stockroom_connector role.
-# If you have an enterprise tenant in your tests, point this at a separate test database.
-# If you don't test enterprise tier, you can point it at the same test branch as DATABASE_URL_TEST_CONNECTOR.
+# Enterprise test database connection string (stockroom_connector role, for enterprise tier tests)
 DATABASE_URL_TEST_CONNECTOR_ENTERPRISE=postgresql://stockroom_connector:password@ep-xxx-enterprise-test.neon.tech/neondb?sslmode=require
 
-# For scripts/migrate-all-tenants.ts - the shared database with OWNER role.
-# If not set, falls back to DATABASE_URL.
-MIGRATION_DATABASE_URL_SHARED=postgresql://owner:password@ep-xxx.neon.tech/neondb?sslmode=require
+# Shared database connection string for migration script (OWNER role)
+MIGRATION_DATABASE_URL_SHARED=postgresql://neondb_owner:password@ep-xxx.neon.tech/neondb?sslmode=require
 
-# For scripts/migrate-all-tenants.ts - enterprise tier dedicated databases with OWNER role.
-# Add MIGRATION_DATABASE_URL_ENTERPRISE for the first enterprise database,
-# MIGRATION_DATABASE_URL_ENTERPRISE_2 for the second, etc.
-# MIGRATION_DATABASE_URL_ENTERPRISE=postgresql://owner:password@ep-xxx-enterprise.neon.tech/neondb?sslmode=require
+# Enterprise database connection string for migration script (OWNER role)
+MIGRATION_DATABASE_URL_ENTERPRISE=postgresql://neondb_owner:password@ep-xxx-enterprise.neon.tech/neondb?sslmode=require
+
+# Enterprise test database connection string (OWNER role, for migrations and seeding in tests)
+DATABASE_URL_TEST_ENTERPRISE=postgresql://neondb_owner:password@ep-xxx-enterprise-test.neon.tech/neondb?sslmode=require
+
+# Enterprise test database connection string (stockroom_connector role, duplicate for compatibility)
+DATABASE_URL_TEST_CONNECTOR_ENTERPRISE=postgresql://stockroom_connector:password@ep-xxx-enterprise-test.neon.tech/neondb?sslmode=require
+

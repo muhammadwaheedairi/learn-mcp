@@ -36,7 +36,7 @@ async function getSettings(caller: Caller): Promise<CompanySettings | null> {
       `SELECT currency, fiscal_year_start, sales_threshold, updated_at, updated_by
        FROM public.company_settings
        WHERE org_id = $1`,
-      [caller.orgId]
+      [caller.orgId],
     );
 
     if (result.rows.length === 0) {
@@ -48,7 +48,7 @@ async function getSettings(caller: Caller): Promise<CompanySettings | null> {
       currency: row.currency,
       fiscalYearStart: row.fiscal_year_start,
       salesThreshold: row.sales_threshold,
-      updatedAt: row.updated_at,
+      updatedAt: new Date(row.updated_at).toISOString(),
       updatedBy: row.updated_by,
     };
   });
@@ -79,13 +79,25 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
           z.object({
             id: z.string().describe("The company's unique identifier."),
             name: z.string().describe("The company's name."),
-            role: z.string().describe("The user's role in this company: admin or member."),
-            current: z.boolean().describe("True if this is the company the user is currently connected to."),
-          })
+            role: z
+              .string()
+              .describe("The user's role in this company: admin or member."),
+            current: z
+              .boolean()
+              .describe(
+                "True if this is the company the user is currently connected to.",
+              ),
+          }),
         ),
-        message: z.string().describe("Instructions on how to switch companies."),
+        message: z
+          .string()
+          .describe("Instructions on how to switch companies."),
       }),
-      annotations: { readOnlyHint: true, destructiveHint: false, ...closedWorld },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        ...closedWorld,
+      },
     },
     async () => {
       try {
@@ -94,7 +106,7 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
            FROM "member" m
            JOIN "organization" o ON o."id" = m."organizationId"
            WHERE m."userId" = ?
-           ORDER BY m."createdAt"`
+           ORDER BY m."createdAt"`,
         )
           .bind(caller.userId)
           .all<{ organizationId: string; name: string; role: string }>();
@@ -114,8 +126,14 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
           content: [
             {
               type: "text",
-              text: `You belong to ${companies.length} ${companies.length === 1 ? "company" : "companies"}:\n` +
-                companies.map((c) => `- ${c.name} (${c.role})${c.current ? " ← current" : ""}`).join("\n") +
+              text:
+                `You belong to ${companies.length} ${companies.length === 1 ? "company" : "companies"}:\n` +
+                companies
+                  .map(
+                    (c) =>
+                      `- ${c.name} (${c.role})${c.current ? " ← current" : ""}`,
+                  )
+                  .join("\n") +
                 `\n\n${message}`,
             },
           ],
@@ -124,11 +142,16 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       } catch (error) {
         console.error("list_my_companies failed", safeError(error));
         return {
-          content: [{ type: "text", text: "Failed to list companies. Try again in a moment." }],
+          content: [
+            {
+              type: "text",
+              text: "Failed to list companies. Try again in a moment.",
+            },
+          ],
           isError: true,
         };
       }
-    }
+    },
   );
 
   // Reads the current company's settings
@@ -142,12 +165,24 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       inputSchema: z.object({}).strict(),
       outputSchema: z.object({
         currency: z.string().describe("Currency code (e.g., USD, EUR, GBP)."),
-        fiscalYearStart: z.number().describe("Fiscal year start month (1 = January, 12 = December)."),
-        salesThreshold: z.string().describe("Sales threshold for alerts, as a decimal string."),
-        updatedAt: z.string().describe("When settings were last changed, ISO 8601 UTC."),
-        updatedBy: z.string().describe("User ID of the admin who last updated settings."),
+        fiscalYearStart: z
+          .number()
+          .describe("Fiscal year start month (1 = January, 12 = December)."),
+        salesThreshold: z
+          .string()
+          .describe("Sales threshold for alerts, as a decimal string."),
+        updatedAt: z
+          .string()
+          .describe("When settings were last changed, ISO 8601 UTC."),
+        updatedBy: z
+          .string()
+          .describe("User ID of the admin who last updated settings."),
       }),
-      annotations: { readOnlyHint: true, destructiveHint: false, ...closedWorld },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        ...closedWorld,
+      },
     },
     async () => {
       try {
@@ -166,7 +201,8 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
             content: [
               {
                 type: "text",
-                text: `Company settings (defaults):\n` +
+                text:
+                  `Company settings (defaults):\n` +
                   `Currency: ${defaults.currency}\n` +
                   `Fiscal year starts: Month ${defaults.fiscalYearStart}\n` +
                   `Sales alert threshold: ${defaults.salesThreshold}`,
@@ -180,7 +216,8 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
           content: [
             {
               type: "text",
-              text: `Company settings:\n` +
+              text:
+                `Company settings:\n` +
                 `Currency: ${settings.currency}\n` +
                 `Fiscal year starts: Month ${settings.fiscalYearStart}\n` +
                 `Sales alert threshold: ${settings.salesThreshold}\n` +
@@ -192,11 +229,16 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       } catch (error) {
         console.error("get_company_settings failed", safeError(error));
         return {
-          content: [{ type: "text", text: "Failed to retrieve company settings. Try again in a moment." }],
+          content: [
+            {
+              type: "text",
+              text: "Failed to retrieve company settings. Try again in a moment.",
+            },
+          ],
           isError: true,
         };
       }
-    }
+    },
   );
 
   // Admin only: updates company settings
@@ -207,11 +249,27 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       description:
         "Updates the company's configuration. Only admins can use this tool. " +
         "All fields are optional; omit a field to keep its current value.",
-      inputSchema: z.object({
-        currency: z.string().length(3).optional().describe("3-letter currency code (e.g., USD, EUR, GBP)."),
-        fiscalYearStart: z.number().int().min(1).max(12).optional().describe("Fiscal year start month (1-12)."),
-        salesThreshold: z.string().regex(/^\d+(\.\d{1,2})?$/).optional().describe("Sales threshold as decimal string."),
-      }).strict(),
+      inputSchema: z
+        .object({
+          currency: z
+            .string()
+            .length(3)
+            .optional()
+            .describe("3-letter currency code (e.g., USD, EUR, GBP)."),
+          fiscalYearStart: z
+            .number()
+            .int()
+            .min(1)
+            .max(12)
+            .optional()
+            .describe("Fiscal year start month (1-12)."),
+          salesThreshold: z
+            .string()
+            .regex(/^\d+(\.\d{1,2})?$/)
+            .optional()
+            .describe("Sales threshold as decimal string."),
+        })
+        .strict(),
       outputSchema: z.object({
         updated: z.boolean().describe("True if settings were updated."),
         settings: z.object({
@@ -220,7 +278,11 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
           salesThreshold: z.string(),
         }),
       }),
-      annotations: { readOnlyHint: false, destructiveHint: false, ...closedWorld },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        ...closedWorld,
+      },
     },
     async (input) => {
       if (caller.role !== "admin") {
@@ -239,12 +301,16 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
         // Get current settings or use defaults
         const current = await getSettings(caller);
         const currency = input.currency ?? current?.currency ?? "USD";
-        const fiscalYearStart = input.fiscalYearStart ?? current?.fiscalYearStart ?? 1;
-        const salesThreshold = input.salesThreshold ?? current?.salesThreshold ?? "0.00";
+        const fiscalYearStart =
+          input.fiscalYearStart ?? current?.fiscalYearStart ?? 1;
+        const salesThreshold =
+          input.salesThreshold ?? current?.salesThreshold ?? "0.00";
 
-        await forTenant(caller, async (client) => {
-          await client.query(
-            `INSERT INTO public.company_settings (org_id, currency, fiscal_year_start, sales_threshold, updated_by)
+        await forTenant(
+          caller,
+          async (client) => {
+            await client.query(
+              `INSERT INTO public.company_settings (org_id, currency, fiscal_year_start, sales_threshold, updated_by)
              VALUES ($1, $2, $3, $4, $5)
              ON CONFLICT (org_id) DO UPDATE
              SET currency = EXCLUDED.currency,
@@ -252,9 +318,17 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
                  sales_threshold = EXCLUDED.sales_threshold,
                  updated_at = now(),
                  updated_by = EXCLUDED.updated_by`,
-            [caller.orgId, currency, fiscalYearStart, salesThreshold, caller.userId]
-          );
-        }, { write: true });
+              [
+                caller.orgId,
+                currency,
+                fiscalYearStart,
+                salesThreshold,
+                caller.userId,
+              ],
+            );
+          },
+          { write: true },
+        );
 
         // Clear the cache so next read gets fresh data
         const cacheKey = tenantKey(caller, "settings");
@@ -264,7 +338,8 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
           content: [
             {
               type: "text",
-              text: `Settings updated:\n` +
+              text:
+                `Settings updated:\n` +
                 `Currency: ${currency}\n` +
                 `Fiscal year starts: Month ${fiscalYearStart}\n` +
                 `Sales alert threshold: ${salesThreshold}`,
@@ -278,11 +353,16 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       } catch (error) {
         console.error("update_company_settings failed", safeError(error));
         return {
-          content: [{ type: "text", text: "Failed to update settings. Try again in a moment." }],
+          content: [
+            {
+              type: "text",
+              text: "Failed to update settings. Try again in a moment.",
+            },
+          ],
           isError: true,
         };
       }
-    }
+    },
   );
 
   // Admin only: invite a member to the company
@@ -294,17 +374,29 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
         "Invites a person to join the company by email. Only admins can use this tool. " +
         "The server does not send email, so the invitee must accept by visiting the server while signed in " +
         "with a verified email that matches the invitation. The role defaults to 'member'.",
-      inputSchema: z.object({
-        email: z.string().email().describe("Email address of the person to invite."),
-        role: z.enum(["admin", "member"]).default("member").describe("Role to grant: admin or member."),
-      }).strict(),
+      inputSchema: z
+        .object({
+          email: z
+            .string()
+            .email()
+            .describe("Email address of the person to invite."),
+          role: z
+            .enum(["admin", "member"])
+            .default("member")
+            .describe("Role to grant: admin or member."),
+        })
+        .strict(),
       outputSchema: z.object({
         invited: z.boolean().describe("True if invitation was created."),
         email: z.string().describe("Email address invited."),
         role: z.string().describe("Role they will have when they accept."),
         invitationId: z.string().describe("Unique invitation ID."),
       }),
-      annotations: { readOnlyHint: false, destructiveHint: false, ...closedWorld },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        ...closedWorld,
+      },
     },
     async (input) => {
       if (caller.role !== "admin") {
@@ -324,7 +416,7 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
         const existing = await env.DB.prepare(
           `SELECT u."id" FROM "user" u
            JOIN "member" m ON m."userId" = u."id"
-           WHERE u."email" = ? AND m."organizationId" = ?`
+           WHERE u."email" = ? AND m."organizationId" = ?`,
         )
           .bind(input.email, caller.orgId)
           .first();
@@ -346,18 +438,29 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
         const invitationId = crypto.randomUUID();
         const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
+        const now = new Date();
         await env.DB.prepare(
-          `INSERT INTO "invitation" ("id", "email", "organizationId", "role", "invitedBy", "expiresAt", "status")
-           VALUES (?, ?, ?, ?, ?, ?, ?)`
+          `INSERT INTO "invitation" ("id", "email", "organizationId", "role", "inviterId", "expiresAt", "status", "createdAt")
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         )
-          .bind(invitationId, input.email, caller.orgId, input.role, caller.userId, expiresAt.toISOString(), "pending")
+          .bind(
+            invitationId,
+            input.email,
+            caller.orgId,
+            input.role,
+            caller.userId,
+            expiresAt.toISOString(),
+            "pending",
+            now.toISOString(),
+          )
           .run();
 
         return {
           content: [
             {
               type: "text",
-              text: `Invited ${input.email} as ${input.role}. ` +
+              text:
+                `Invited ${input.email} as ${input.role}. ` +
                 `They must sign in to the server with a verified email matching ${input.email} to accept. ` +
                 `The invitation expires in 7 days.`,
             },
@@ -372,11 +475,16 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       } catch (error) {
         console.error("invite_member failed", safeError(error));
         return {
-          content: [{ type: "text", text: "Failed to create invitation. Try again in a moment." }],
+          content: [
+            {
+              type: "text",
+              text: "Failed to create invitation. Try again in a moment.",
+            },
+          ],
           isError: true,
         };
       }
-    }
+    },
   );
 
   // Admin only: remove a member from the company
@@ -387,14 +495,23 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       description:
         "Removes a person from the company by their email address. Only admins can use this tool. " +
         "The removed member loses access immediately on their next API call, not after their token expires.",
-      inputSchema: z.object({
-        email: z.string().email().describe("Email address of the member to remove."),
-      }).strict(),
+      inputSchema: z
+        .object({
+          email: z
+            .string()
+            .email()
+            .describe("Email address of the member to remove."),
+        })
+        .strict(),
       outputSchema: z.object({
         removed: z.boolean().describe("True if member was removed."),
         email: z.string().describe("Email address removed."),
       }),
-      annotations: { readOnlyHint: false, destructiveHint: true, ...closedWorld },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        ...closedWorld,
+      },
     },
     async (input) => {
       if (caller.role !== "admin") {
@@ -411,7 +528,9 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
 
       try {
         // Find the user by email
-        const user = await env.DB.prepare(`SELECT "id" FROM "user" WHERE "email" = ?`)
+        const user = await env.DB.prepare(
+          `SELECT "id" FROM "user" WHERE "email" = ?`,
+        )
           .bind(input.email)
           .first<{ id: string }>();
 
@@ -429,7 +548,7 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
 
         // Check if they're a member of this company
         const member = await env.DB.prepare(
-          `SELECT "userId" FROM "member" WHERE "userId" = ? AND "organizationId" = ?`
+          `SELECT "userId" FROM "member" WHERE "userId" = ? AND "organizationId" = ?`,
         )
           .bind(user.id, caller.orgId)
           .first();
@@ -460,7 +579,9 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
         }
 
         // Remove the member
-        await env.DB.prepare(`DELETE FROM "member" WHERE "userId" = ? AND "organizationId" = ?`)
+        await env.DB.prepare(
+          `DELETE FROM "member" WHERE "userId" = ? AND "organizationId" = ?`,
+        )
           .bind(user.id, caller.orgId)
           .run();
 
@@ -479,10 +600,15 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       } catch (error) {
         console.error("remove_member failed", safeError(error));
         return {
-          content: [{ type: "text", text: "Failed to remove member. Try again in a moment." }],
+          content: [
+            {
+              type: "text",
+              text: "Failed to remove member. Try again in a moment.",
+            },
+          ],
           isError: true,
         };
       }
-    }
+    },
   );
 }

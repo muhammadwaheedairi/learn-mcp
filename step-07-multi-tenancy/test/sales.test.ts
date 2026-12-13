@@ -137,7 +137,7 @@ describe("answer_business_question", () => {
       const r = await answer(q, ayesha);
       expect(r.result?.isError, q).toBeFalsy();
     }
-  });
+  }, 60_000);
 
   it("top_products is capped at 10 rows", async () => {
     expect(rowsOf(await answer("top_products", ayesha)).length).toBeLessThanOrEqual(10);

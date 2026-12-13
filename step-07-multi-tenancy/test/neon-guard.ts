@@ -17,6 +17,24 @@ export function testDatabaseUrl(): string {
   return test;
 }
 
+// Enterprise test database owner URL for migrations and seeding.
+// Must be different from DATABASE_URL_TEST (separate test branch).
+export function testDatabaseUrlEnterprise(): string {
+  const test = process.env.DATABASE_URL_TEST_ENTERPRISE;
+  const shared = testDatabaseUrl();
+  if (!test) {
+    throw new Error("DATABASE_URL_TEST_ENTERPRISE is missing. Create a separate enterprise test branch and put its owner URL in .dev.vars.");
+  }
+  if (test === shared) {
+    throw new Error("DATABASE_URL_TEST_ENTERPRISE must point at a different test branch from DATABASE_URL_TEST.");
+  }
+  const dev = process.env.DATABASE_URL;
+  if (test === dev) {
+    throw new Error("DATABASE_URL_TEST_ENTERPRISE must not be the dev database.");
+  }
+  return test;
+}
+
 // The connection the tests give the Worker's HYPERDRIVE binding. It must be the
 // stockroom_connector role on the SAME branch as DATABASE_URL_TEST, so a test
 // that goes through forTenant runs exactly like the deployed Worker does.
@@ -56,6 +74,11 @@ export function testConnectorUrlEnterprise(): string {
   }
   if (!url.password) {
     throw new Error("DATABASE_URL_TEST_CONNECTOR_ENTERPRISE has no password.");
+  }
+  // Verify it points at the same host as the enterprise owner URL
+  const enterpriseOwner = new URL(testDatabaseUrlEnterprise());
+  if (url.hostname !== enterpriseOwner.hostname) {
+    throw new Error("DATABASE_URL_TEST_CONNECTOR_ENTERPRISE must point at the same branch (host) as DATABASE_URL_TEST_ENTERPRISE.");
   }
   return raw;
 }

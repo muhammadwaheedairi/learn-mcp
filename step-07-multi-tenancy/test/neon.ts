@@ -14,6 +14,18 @@ export async function db<T>(fn: (client: Client) => Promise<T>): Promise<T> {
   }
 }
 
+// Connects to the enterprise test database (separate from shared test database).
+export async function dbEnterprise<T>(fn: (client: Client) => Promise<T>): Promise<T> {
+  const client = new Client({ connectionString: env.DATABASE_URL_TEST_ENTERPRISE, connectionTimeoutMillis: 10_000 });
+  client.on("error", (err) => console.error("pg client error (enterprise):", err.message));
+  await client.connect();
+  try {
+    return await fn(client);
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
+
 // Gives `target` a full copy of demo-company: the flat spreadsheet and the
 // five normalized tables, matched by natural keys (never by old ids).
 export function copyDemo(client: Client, target: string) {

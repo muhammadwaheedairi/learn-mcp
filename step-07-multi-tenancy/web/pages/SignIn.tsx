@@ -40,7 +40,7 @@ export function SignIn() {
         <CardHeader>
           <CardTitle>You're signed in</CardTitle>
           <CardDescription>
-            Connect Stockroom from Claude or ChatGPT to use your notes there.
+            Connect Stockroom from Claude or ChatGPT to work with your orders and sales there.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -54,7 +54,7 @@ export function SignIn() {
         <CardTitle>{signUp ? "Create your Stockroom account" : "Sign in to Stockroom"}</CardTitle>
         <CardDescription>
           {inOAuthFlow()
-            ? "An AI app wants to use your Stockroom notes. Sign in first."
+            ? "An AI app wants to use your Stockroom data. Sign in first."
             : "Use the email and password for your Stockroom account."}
         </CardDescription>
       </CardHeader>

@@ -45,7 +45,7 @@ export function Consent() {
       <CardHeader>
         <CardTitle>Allow {clientName ?? "this app"} to use Stockroom?</CardTitle>
         <CardDescription>
-          It will be able to read and change your notes in the company you chose. You can
+          It will be able to read and record orders and sales data in the company you chose. You can
           disconnect it at any time from the app's connector settings.
         </CardDescription>
       </CardHeader>
@@ -56,7 +56,7 @@ export function Consent() {
           </Alert>
         )}
         <ul className="list-disc pl-5 text-sm">
-          <li>Use the Stockroom notes tools as you</li>
+          <li>Use the Stockroom tools as you</li>
           {scopes.map((scope) => (
             <li key={scope}>{SCOPE_TEXT[scope] ?? scope}</li>
           ))}

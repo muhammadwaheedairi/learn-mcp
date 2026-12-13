@@ -1,6 +1,6 @@
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
-import { testConnectorUrl, testConnectorUrlEnterprise, testDatabaseUrl } from "./test/neon-guard";
+import { testConnectorUrl, testConnectorUrlEnterprise, testDatabaseUrl, testDatabaseUrlEnterprise } from "./test/neon-guard";
 
 // Runs the tests inside the real Workers runtime (workerd), not in Node,
 // using the same cloudflare.config.ts as `cf dev` and `cf deploy`.
@@ -10,6 +10,7 @@ export default defineConfig(async () => {
   const migrations = await readD1Migrations("./migrations");
   // Throws unless the tests have their own Neon branch.
   const testDb = testDatabaseUrl();
+  const testDbEnterprise = testDatabaseUrlEnterprise();
   // The Worker reaches Neon only through its HYPERDRIVE binding, as the
   // stockroom_connector role (no BYPASSRLS), on the test branch.
   const testConnector = testConnectorUrl();
@@ -33,6 +34,7 @@ export default defineConfig(async () => {
             // test branch. The real dev URL never enters the Worker here.
             DATABASE_URL: testDb,
             DATABASE_URL_TEST: testDb,
+            DATABASE_URL_TEST_ENTERPRISE: testDbEnterprise,
           },
         },
       }),

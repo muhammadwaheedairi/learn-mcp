@@ -6,6 +6,7 @@ declare global {
     interface Env {
       // Owner connection to the step-07-test branch, for fixtures and global setup.
       DATABASE_URL_TEST: string;
+      DATABASE_URL_TEST_ENTERPRISE: string;
       // Connector role connection to step-07-test, for the data matrix.
       DATABASE_URL_TEST_CONNECTOR: string;
     }
