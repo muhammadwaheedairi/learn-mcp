@@ -1,0 +1,26 @@
+{
+  "shared": {
+    "name": "learn-mcp-step-08-neon",
+    "origin": {
+      "host": "ep-xxx.neon.tech",
+      "port": 5432,
+      "database": "neondb",
+      "user": "stockroom_connector"
+    },
+    "caching": {
+      "disabled": true
+    }
+  },
+  "enterprise": {
+    "name": "learn-mcp-step-08-neon-enterprise",
+    "origin": {
+      "host": "ep-xxx-enterprise.neon.tech",
+      "port": 5432,
+      "database": "neondb",
+      "user": "stockroom_connector"
+    },
+    "caching": {
+      "disabled": true
+    }
+  }
+}

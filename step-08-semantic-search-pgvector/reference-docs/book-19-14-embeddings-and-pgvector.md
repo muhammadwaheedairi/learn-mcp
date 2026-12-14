@@ -1,0 +1,155 @@
+Source: https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/
+
+Title: 19.14 Where does a search by meaning go wrong? | The AI Agent Factory
+
+URL Source: https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/
+
+Markdown Content:
+**In everyday life.** A good librarian finds "something about getting the van fixed cheaply" without a single matching word. Ask the same librarian for "call number 629.287" and she walks to the catalog, because a call number is not a meaning. It is an exact code. A good library uses both: the person who understands what you mean, and the catalog that matches exactly what you typed.
+
+**What you will learn.** How a search by meaning behaves when you run it: cosine distance by hand, what embeddings miss, search by words beside search by meaning, and when to merge the two. You practise it in [Lab 19](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/lab/), Task 12b.
+
+**Why it matters.** A search returns candidates, not answers. Knowing where it fails, with codes, names and amounts, tells you which part of the system must decide instead.
+
+**One question, start to finish.** Luis asks two questions a minute apart: "Do we need a PO for a $400 repair?" and "Do we need a PO for a $4,000 repair?" The search returns the same two purchasing rules, in the same order, with the same scores. Line 5 says a purchase order is required above $500.00. Line 6 says $500.00 or less may be paid without one. The two rules give opposite answers, and the search cannot tell which applies: that depends on the amount, and the amount is the one thing the search did not weigh. Two things decide, and neither is the search. For a question about a rule, like Luis's, the model reads the cited rule against the number, and the answer check ([19.16](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/measuring-retrieval/)) tests that it did. Where an amount decides whether a payment needs approval, the connector's code compares the numbers itself, as `get_purchase_order` does with `needs_approval` ([19.11](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/each-companys-own-rules-and-data/)). Search finds the rule. It never does the arithmetic.
+
+### [What does an embeddings model learn?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/#what-does-an-embeddings-model-learn)
+
+An embeddings model is trained on a very large amount of text, so that pieces of text used in similar ways end up with similar lists of numbers. No single number means anything on its own. Only the direction of the whole list does. Three things follow:
+
+*   **The same model must embed the question and the passages.** Two models put meanings in different places, so their numbers cannot be compared ([19.16](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/measuring-retrieval/)).
+*   **Meaning is learned from usage, not from rules.** "PO" and "purchase order" land close together because people use them the same way. An invoice number or an amount has no usage to learn from, so the model has little to go on.
+*   **The search returns what is nearest, not what is right.** Something is always nearest, which is why [19.15](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/) needs a threshold and a way to abstain.
+
+Every output below was produced by running the block, with Cedar Ridge's passages embedded by the lab's **stand-in model**, `test-lexicon-v1`. The stand-in needs no account. It matches words through a small fixed list, so it puts "PO" next to "purchase order", but it is not a real model. A real model's scores differ, and [Lab 19](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/lab/), Task 13, records them. The blocks are in `concept-blocks/sql/`, numbered 7 to 14, and run the same way as [19.3](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/)'s. **Write your prediction down first.**
+
+### [Block 7. Cosine distance by hand](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/#block-7-cosine-distance-by-hand)
+
+Arrows with two numbers, small enough to draw on paper.
+
+```
+SELECT round(('[3,4]'::vector <=> '[6,8]'::vector)::numeric, 2)   AS same_direction,
+       round(('[3,4]'::vector <=> '[4,3]'::vector)::numeric, 2)   AS close,
+       round(('[3,4]'::vector <=> '[4,-3]'::vector)::numeric, 2)  AS at_right_angles,
+       round(('[3,4]'::vector <=> '[-3,-4]'::vector)::numeric, 2) AS opposite;
+```
+
+_Predict:_`[6,8]` is twice as long as `[3,4]`. Is its distance 0, or more?
+
+```
+same_direction | close | at_right_angles | opposite
+---------------+-------+-----------------+---------
+0.00           | 0.04  | 1.00            | 2.00
+```
+
+In plain words: `'[3,4]'::vector` reads the text `[3,4]` as a vector of two numbers, and `round(..., 2)` keeps two decimals. Cosine distance looks only at direction. `[6,8]` points exactly the same way as `[3,4]`, so its distance is 0, however long it is. Arrows at a right angle are 1 apart, and arrows pointing opposite ways are 2 apart, the most there is. The search's **similarity**, `1 - distance`, is therefore 1 for the same direction and 0 at a right angle.
+
+### [Block 8. The search, for real](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/#block-8-the-search-for-real)
+
+```
+SELECT document_id, line_start,
+       round((1 - (embedding <=> $1::vector))::numeric, 2) AS similarity
+  FROM policy_passages
+ WHERE tenant_id = 'org_cedar' AND embedding_model = 'test-lexicon-v1'
+ ORDER BY embedding <=> $1::vector
+ LIMIT 3;
+```
+
+_Predict:_`$1` is the embedding of "do we need a PO for a $400 repair?". Which purchasing line comes first: line 5, which requires a purchase order, or line 6, which says a small repair needs none?
+
+```
+document_id | line_start | similarity
+------------+------------+-----------
+purchasing  | 5          | 0.72
+purchasing  | 6          | 0.63
+approvals   | 6          | 0.42
+```
+
+In plain words: both purchasing rules come back, line 5 first, although line 6 is the one that answers a $400 question. In the stand-in's terms, both rules match three of the question's four ideas, but line 6 carries five other ideas ("less", "small", "truck", "paid", "without") that pull its arrow away from the question's. A longer passage points less exactly at any one question. This is why [19.15](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/) returns several passages with citations, not one: the nearest passage is a candidate, not an answer.
+
+### [Block 9. Search by words](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/#block-9-search-by-words)
+
+Postgres has a second kind of search built in: **full-text search**, which matches words, not meanings. `to_tsvector` turns a passage into its word stems, leaving out very common words such as "the", and `@@` asks whether the words of a query are among them.
+
+```
+SELECT document_id, line_start FROM policy_passages
+ WHERE tenant_id = 'org_cedar'
+   AND to_tsvector('english', content) @@ plainto_tsquery('english', 'PO');
+
+SELECT document_id, line_start FROM policy_passages
+ WHERE tenant_id = 'org_cedar'
+   AND to_tsvector('english', content) @@ plainto_tsquery('english', 'blanket');
+```
+
+_Predict:_ the rules say "purchase order", never "PO". What does a search for the word "PO" find? And for "blanket", which appears in one rule, purchasing line 7: "Utilities are paid against one blanket purchase order raised each January"?
+
+```
+document_id | line_start
+------------+-----------
+(0 rows)
+
+document_id | line_start
+------------+-----------
+purchasing  | 7
+(1 row)
+```
+
+In plain words: search by words misses "PO", because the word is not there, and search by meaning found it. But search by words finds an exact word, or an exact code, whenever it is there. The two searches fail in opposite places.
+
+### [Block 10. Amounts are not meaning](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/#block-10-amounts-are-not-meaning)
+
+`SELECT round((1 - ($1::vector <=> $2::vector))::numeric, 2) AS similarity_of_the_two_questions;`
+
+_Predict:_`$1` is "do we need a PO for a $400 repair?" and `$2` is the same question with $4,000. How similar are the two questions to the search?
+
+```
+similarity_of_the_two_questions
+-------------------------------
+1.00
+```
+
+In plain words: to the stand-in, the two questions are identical, because it replaces every amount with the same word. A real model keeps some trace of numbers, but it is not built to compare them, so the two questions are still likely to look almost the same. The block's second query, in the file, shows both questions getting the same two rules with the same scores. Treat any amount, date or limit in a question as something the cited rule and the code must decide, never the search.
+
+### [What does the database really do, and what does it cost?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/#what-does-the-database-really-do-and-what-does-it-cost)
+
+Four more blocks are in [F4](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f4-embeddings-and-vectors-from-zero), for when a company grows: Block 11 reads a search's plan, the database's own list of steps for running a query, which `EXPLAIN` prints, and shows that Cedar Ridge's search measures every passage exactly, Block 12 shows a plan that uses the vector index, Block 13 shows that one embedding takes about 4 KB, more than fifty times its text, and Block 14 merges a search by meaning with a search by words (below). Task 12b runs them.
+
+### [Where do embeddings surprise you?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/#where-do-embeddings-surprise-you)
+
+Only the surprises that cause real mistakes:
+
+| What you might expect | What happens |
+| --- | --- |
+| The nearest passage answers the question | It is the nearest. Opposite rules can both be near (Block 8) |
+| A longer arrow is a stronger match | Cosine ignores length. Only direction counts (Block 7) |
+| The search tells $400 from $4,000 | Barely, or not at all (Block 10). The cited rule decides, and where a payment depends on the amount, code compares it |
+| An exact code such as PO-3103 is found by meaning | It may rank poorly, because a code has no usage to learn from. Search by words finds an exact word whenever it is there, as Block 9 shows with "blanket", and hybrid search combines the two (below) |
+| Changing a rule's text keeps its embedding right | The embedding is now stale. The fingerprint check refuses the change until it is embedded again ([19.5](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/)) |
+| The vector index is always used | Not at this size. `EXPLAIN` shows which (field guide [F4](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f4-embeddings-and-vectors-from-zero), Block 11) |
+
+### [Can the two searches be combined?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/#can-the-two-searches-be-combined)
+
+Blocks 8 and 9 failed in opposite places. Search by meaning put the wrong rule first, and search by words missed "PO". **Hybrid search** runs both and merges the two lists. The usual way to merge them is **reciprocal rank fusion**: each passage gets `1 / (60 + its place)` from each list it appears in, and the two are added. The 60 is a commonly used constant that keeps one first place from outweighing everything else. Block 14 asks the $400 question by meaning, and searches by words for "PO" or "repair". Only line 6 holds the word "repair". So line 6 was second by meaning (`1 / 62`) and first by words (`1 / 61`), so it scores 0.0325 and comes first. Line 5 appears in one list only, first by meaning, so it gets `1 / 61`, or 0.0164. The rule that answers a $400 question is now on top. Field guide [F4](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f4-embeddings-and-vectors-from-zero) has the query, Block 14, read line by line.
+
+One good example is not proof. Hybrid search can also push a wrong passage up, when a common word matches. It earns its place when people search for things that have no meaning to learn from: invoice numbers, purchase order numbers, vendor ids, product codes and names. So it goes into the connector only if the question set ([19.16](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/measuring-retrieval/)) says it finds more of the right rules, and the answer check says the answers improved. The lab's `search_policy` does not use hybrid search, because Brightline's and Cedar Ridge's policies hold no codes and few exact names. Which questions matter is the AP lead's call.
+
+### [What do you ask the agent about any search?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/#what-do-you-ask-the-agent-about-any-search)
+
+As in [19.3](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/), each answer is checked against a run:
+
+*   "Show me the plan ([F4](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f4-embeddings-and-vectors-from-zero)). Did it use the vector index, or read the company's rows exactly?"
+*   "Which model made these embeddings, and is it the same one that embedded the question?"
+*   "Would a search by words find this question's answer better? Show me both."
+*   "Which of these passages actually answers the question, and why is it not first?"
+
+**At work.** In Lab 19, Task 12b, the builder runs blocks 7 to 14 with Claude Code, predicting each answer first (Blocks 11 to 14 are in the field guide). Then Ana and Luis write down three questions people will really ask that contain a code, a name or an amount, and the builder asks Claude Code to run each one three ways, by meaning, by words and hybrid, and record which found the answer.
+
+**The operating rule:** read a search's results as candidates, never as answers. Keep amounts and limits for the rule and the code. Add hybrid search when people search for exact codes and names, and only when the question set shows it helps. Read the plan with `EXPLAIN` when a company grows. Measure every change, of model, size or passage length, with the question set.
+
+![Image 1: Two searches for Cedar Ridge's policies, side by side, then merged. Left, search by meaning: the question do we need a PO for a $400 repair finds line 5 at 0.72 and line 6 at 0.63, with a note that both opposite rules are near. A second question, the same with $4,000, gets the identical results: the same two rules, the same scores. Right, search by words: PO finds nothing, because the word is not there, while blanket finds purchasing line 7 exactly. Below, the two lists flow into one merged list, labeled hybrid search: for the $400 question, line 6, the rule that answers, comes first. Under everything: search finds the rule, code compares the amount.](https://agentfactory.panaversity.org/_next/static/media/chapter-19-words-and-meaning.b856ccf5.png?dpl=dpl_GHAA6DCCcmBLtXko7kCLBMw7FwBY)
+
+_Figure 19.25. Search by meaning and search by words fail in opposite places. Search finds the rule. Code compares the amount._
+
+**Do this now.** Write three questions someone at your work would ask a policy search: one with a code, one with a name, one with an amount. Beside each, write what should decide the answer: search by meaning, search by words, or code.
+
+**Next.**[19.15](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/): what the search returns when nothing is close enough.

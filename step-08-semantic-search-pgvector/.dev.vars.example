@@ -1,0 +1,43 @@
+# Copy to .dev.vars (git ignores it) for `npm run dev` and `npm test`.
+
+# Better Auth secret for signing tokens (generate with: npx auth secret)
+BETTER_AUTH_SECRET=replace-with-a-long-random-string
+
+# Better Auth base URL for local development
+BETTER_AUTH_URL=http://localhost:8787
+
+# Hyperdrive local connection string for the shared database (stockroom_connector role)
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:password@ep-xxx.neon.tech/neondb?sslmode=require
+
+# Development database connection string (OWNER role, for migrations and seeds)
+DATABASE_URL=postgresql://neondb_owner:password@ep-xxx.neon.tech/neondb?sslmode=require
+
+# Test database connection string (OWNER role, for test fixtures and global setup)
+DATABASE_URL_TEST=postgresql://neondb_owner:password@ep-xxx-test.neon.tech/neondb?sslmode=require
+
+# Test database connection string (stockroom_connector role, for data matrix tests without BYPASSRLS)
+DATABASE_URL_TEST_CONNECTOR=postgresql://stockroom_connector:password@ep-xxx-test.neon.tech/neondb?sslmode=require
+
+# Enterprise test database connection string (stockroom_connector role, for enterprise tier tests)
+DATABASE_URL_TEST_CONNECTOR_ENTERPRISE=postgresql://stockroom_connector:password@ep-xxx-enterprise-test.neon.tech/neondb?sslmode=require
+
+# Shared database connection string for migration script (OWNER role)
+MIGRATION_DATABASE_URL_SHARED=postgresql://neondb_owner:password@ep-xxx.neon.tech/neondb?sslmode=require
+
+# Enterprise database connection string for migration script (OWNER role)
+MIGRATION_DATABASE_URL_ENTERPRISE=postgresql://neondb_owner:password@ep-xxx-enterprise.neon.tech/neondb?sslmode=require
+
+# Enterprise test database connection string (OWNER role, for migrations and seeding in tests)
+DATABASE_URL_TEST_ENTERPRISE=postgresql://neondb_owner:password@ep-xxx-enterprise-test.neon.tech/neondb?sslmode=require
+
+# Enterprise test database connection string (stockroom_connector role, duplicate for compatibility)
+DATABASE_URL_TEST_CONNECTOR_ENTERPRISE=postgresql://stockroom_connector:password@ep-xxx-enterprise-test.neon.tech/neondb?sslmode=require
+
+# Workers AI for embeddings (bge-m3)
+# Note: Use WORKERS_AI_API_TOKEN, not CLOUDFLARE_API_TOKEN, because cf CLI reads
+# CLOUDFLARE_API_TOKEN for deploys and would use the wrong credentials.
+CLOUDFLARE_ACCOUNT_ID=your-account-id-here
+WORKERS_AI_API_TOKEN=your-workers-ai-api-token-here
+
+# Embeddings provider: "test" (deterministic, no network) or "workers-ai" (default)
+EMBEDDINGS_PROVIDER=workers-ai
