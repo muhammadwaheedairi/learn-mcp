@@ -1,5 +1,5 @@
 // The pages a person sees while connecting Stockroom to Claude or ChatGPT.
-// Three pages, so a plain switch on the path instead of a router library.
+// Four pages, so a plain switch on the path instead of a router library.
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BarChart3, Check, Copy, ShieldCheck, Store, Users } from "lucide-react";
@@ -23,12 +23,12 @@ function Page() {
   }
 }
 
-const TAGLINE = "Your team's orders and sales, inside Claude and ChatGPT.";
+const TAGLINE = "Your team's orders, inside Claude and ChatGPT.";
 
 const features = [
-  { icon: BarChart3, title: "Orders and summaries in your chat", text: "Page through orders, filter them, record new ones, and get sales totals by month, product or customer." },
-  { icon: Users, title: "Teams, roles and settings", text: "Admins set company settings and invite or remove people. Members keep to their own work." },
-  { icon: ShieldCheck, title: "Every company kept apart", text: "One server serves many companies. Each one's data stays private, and a large company can have its own database." },
+  { icon: BarChart3, title: "Order summaries in your chat", text: "Page orders, filter, record new ones, and view sales by month or customer." },
+  { icon: Users, title: "Teams, roles and settings", text: "Admins manage settings and invite people. Members work on their own." },
+  { icon: ShieldCheck, title: "Every company kept apart", text: "Each company's data stays private, with dedicated databases for enterprises." },
 ];
 
 function Brand() {
@@ -79,13 +79,11 @@ function ConnectorUrl({ dark = false }: { dark?: boolean }) {
 function Intro() {
   return (
     <section className="relative hidden flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
-      <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-primary-foreground/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -left-24 size-96 rounded-full bg-primary-foreground/5 blur-3xl" />
       <div className="relative"><Brand /></div>
       <div className="relative max-w-md space-y-10">
         <div className="space-y-4">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">{TAGLINE}</h1>
-          <p className="text-primary-foreground/70">Sign in once, then manage your orders and sales from any chat.</p>
+          <p className="text-primary-foreground/70">Sign in once, then manage your orders from any chat.</p>
         </div>
         <ul className="space-y-6">
           {features.map(({ icon: Icon, title, text }) => (
@@ -142,7 +140,7 @@ createRoot(document.getElementById("root")!).render(
       <MobileHeader />
       <section className="-mt-12 flex flex-1 justify-center px-4 pb-12 lg:mt-0 lg:items-center lg:p-10">
         <div className="w-full max-w-sm space-y-10">
-          <div className="[&>*]:shadow-lg lg:[&>*]:shadow-sm">
+          <div>
             <Page />
           </div>
           <MobileExtras />
