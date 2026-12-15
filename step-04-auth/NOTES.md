@@ -60,7 +60,7 @@ The `fetchAllowedClientMetadata` function checks the URL again before fetching, 
 - PKCE required (S256) for all authorization flows
 
 ### 9. React Pages
-Built sign-in, company selection, and consent pages with React, bundled with Vite. The pages live in `web/` and are served as Worker assets, with `/mcp` and `/api/*` running the Worker first.
+Built sign-in, company selection, and consent pages with React, bundled with Vite. The pages live in `auth/` and are served as Worker assets, with `/mcp` and `/api/*` running the Worker first.
 
 ### 10. Testing
 Wrote tests in three dimensions:
