@@ -20,12 +20,12 @@ function Page() {
   }
 }
 
-const TAGLINE = "Your team's orders and sales, inside Claude and ChatGPT.";
+const TAGLINE = "Your team's orders, inside Claude and ChatGPT.";
 
 const features = [
-  { icon: BarChart3, title: "Orders and summaries in your chat", text: "Page through orders, filter them, and get sales totals by month, product or customer." },
-  { icon: Database, title: "Record new orders", text: "Create an order from a chat. It is checked first, then saved completely or not at all." },
-  { icon: ShieldCheck, title: "Private to your company", text: "The database itself keeps each company's rows apart, even if a query has a bug." },
+  { icon: BarChart3, title: "Order summaries in your chat", text: "Page through orders, filter them, and get sales totals by product or client." },
+  { icon: Database, title: "Record new orders safely", text: "Create an order in chat. It is checked first, then saved completely or never." },
+  { icon: ShieldCheck, title: "Private to your company", text: "Row-level security keeps each company's data apart, even if a query has a bug." },
 ];
 
 function Brand() {
@@ -76,13 +76,11 @@ function ConnectorUrl({ dark = false }: { dark?: boolean }) {
 function Intro() {
   return (
     <section className="relative hidden flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
-      <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-primary-foreground/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -left-24 size-96 rounded-full bg-primary-foreground/5 blur-3xl" />
       <div className="relative"><Brand /></div>
       <div className="relative max-w-md space-y-10">
         <div className="space-y-4">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">{TAGLINE}</h1>
-          <p className="text-primary-foreground/70">Sign in once, then manage your orders and sales from any chat.</p>
+          <p className="text-primary-foreground/70">Sign in once, then manage your orders from any chat.</p>
         </div>
         <ul className="space-y-6">
           {features.map(({ icon: Icon, title, text }) => (
@@ -139,7 +137,7 @@ createRoot(document.getElementById("root")!).render(
       <MobileHeader />
       <section className="-mt-12 flex flex-1 justify-center px-4 pb-12 lg:mt-0 lg:items-center lg:p-10">
         <div className="w-full max-w-sm space-y-10">
-          <div className="[&>*]:shadow-lg lg:[&>*]:shadow-sm">
+          <div>
             <Page />
           </div>
           <MobileExtras />
