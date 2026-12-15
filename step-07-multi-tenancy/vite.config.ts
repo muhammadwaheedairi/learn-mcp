@@ -13,7 +13,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      "@": new URL("./web", import.meta.url).pathname,
+      "@": new URL("./auth", import.meta.url).pathname,
     },
   },
 });
