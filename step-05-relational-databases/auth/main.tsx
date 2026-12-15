@@ -76,8 +76,6 @@ function ConnectorUrl({ dark = false }: { dark?: boolean }) {
 function Intro() {
   return (
     <section className="relative hidden flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
-      <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-primary-foreground/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -left-24 size-96 rounded-full bg-primary-foreground/5 blur-3xl" />
       <div className="relative"><Brand /></div>
       <div className="relative max-w-md space-y-10">
         <div className="space-y-4">
@@ -139,7 +137,7 @@ createRoot(document.getElementById("root")!).render(
       <MobileHeader />
       <section className="-mt-12 flex flex-1 justify-center px-4 pb-12 lg:mt-0 lg:items-center lg:p-10">
         <div className="w-full max-w-sm space-y-10">
-          <div className="[&>*]:shadow-lg lg:[&>*]:shadow-sm">
+          <div>
             <Page />
           </div>
           <MobileExtras />
