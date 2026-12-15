@@ -9,11 +9,13 @@
     "deploy": "vite build && cf deploy",
     "typecheck": "cf workers types && tsc && tsc -p tsconfig.web.json",
     "test": "vitest run",
+    "test:ci": "vitest run && EMBEDDINGS_PROVIDER=test npm run eval:retrieval",
     "auth:generate": "auth generate --config auth.cli.ts -y --output",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:migrate:all-tenants": "tsx scripts/migrate-all-tenants.ts",
     "db:seed:my-company": "tsx scripts/seed-my-company.ts",
     "embed": "tsx scripts/embed-policies.ts",
+    "eval:retrieval": "tsx evals/run-retrieval.ts",
     "build": "vite build",
     "db:anomalies": "tsx scripts/anomaly-demo.ts"
   },

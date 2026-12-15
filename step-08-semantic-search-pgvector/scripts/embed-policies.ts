@@ -24,7 +24,7 @@ if (!ACCOUNT_ID || !API_TOKEN) {
 
 // Database URLs for owner access (to load data)
 const SHARED_DB_URL = process.env.DATABASE_URL;
-const ENTERPRISE_DB_URL = process.env.DATABASE_URL_ENTERPRISE;
+const ENTERPRISE_DB_URL = process.env.MIGRATION_DATABASE_URL_ENTERPRISE;
 const D1_PATH = process.env.D1_DATABASE_PATH || "./.cloudflare/d1/learn-mcp-step-08-auth.db";
 
 if (!SHARED_DB_URL) {
@@ -194,8 +194,8 @@ async function main() {
   // 3. Put their org_ids here
 
   const companies: Company[] = [
-    { orgId: "REPLACE_WITH_COMPANY_A_ORG_ID", tier: "shared" },
-    { orgId: "REPLACE_WITH_COMPANY_B_ORG_ID", tier: "enterprise" },
+    { orgId: "HhQqcpZaiN37XImG9Of0usVCVqPjyvQU", tier: "shared" },
+    { orgId: "6b6JdISwDMdj8tNqQiSZGaV0yMHVdEC2", tier: "enterprise" },
   ];
 
   for (const company of companies) {

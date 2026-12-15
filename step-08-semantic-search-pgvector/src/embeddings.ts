@@ -6,24 +6,23 @@ import { z } from "zod";
 const DIMENSIONS = 1024;
 const MODEL = "@cf/baai/bge-m3";
 
-// Environment variable selects the embedder: "test" or "workers-ai" (default)
-const EMBEDDER = process.env.EMBEDDINGS_PROVIDER || "workers-ai";
-
 /**
  * Embeds text using Workers AI bge-m3 (1,024 dimensions).
  * Fails loudly if any vector has the wrong number of dimensions.
  *
- * @param ai - The AI binding (env.AI in Worker, or REST API caller in scripts)
+ * @param ai - The AI binding (env.AI in Worker, or REST API caller in scripts). Pass { run: () => { throw new Error("test mode") } } for test embedder.
  * @param texts - Text(s) to embed (string or array)
+ * @param provider - Optional provider override: "test" or "workers-ai". Defaults to "workers-ai". In Worker, read from env.EMBEDDINGS_PROVIDER.
  * @returns Array of embeddings, one per input text
  */
 export async function embed(
   ai: { run: (model: string, input: { text: string | string[] }) => Promise<unknown> },
-  texts: string | string[]
+  texts: string | string[],
+  provider?: string
 ): Promise<number[][]> {
   const input = Array.isArray(texts) ? texts : [texts];
 
-  if (EMBEDDER === "test") {
+  if (provider === "test") {
     // Deterministic test embedder: needs no network, same output every time
     return input.map(text => testEmbed(text));
   }
@@ -65,29 +64,95 @@ export async function embed(
 
 /**
  * Test embedder: deterministic, no network, for unit tests and CI.
- * Uses a simple word-to-dimension mapping so "PO" and "purchase order"
- * land close together (book F4 line 135).
+ * Uses a simple word-to-dimension mapping so related words have similar embeddings.
+ * Each semantic group gets its own non-overlapping dimension range.
  */
 function testEmbed(text: string): number[] {
-  const words = text.toLowerCase().split(/\s+/);
+  // Strip punctuation and split by whitespace
+  const words = text.toLowerCase().replace(/[^\w\s]/g, ' ').split(/\s+/).filter(w => w.length > 0);
   const vector = new Array(DIMENSIONS).fill(0);
 
-  // Simple lexicon: map common words to dimensions
+  // Lexicon with non-overlapping dimension ranges per concept group
   const lexicon: Record<string, number[]> = {
-    "discount": [0, 10, 20],
-    "discounts": [0, 10, 20],
-    "return": [1, 11, 21],
-    "returns": [1, 11, 21],
-    "credit": [2, 12, 22],
-    "payment": [3, 13, 23],
-    "terms": [4, 14, 24],
-    "policy": [5, 15, 25],
-    "order": [6, 16, 26],
-    "purchase": [6, 16, 26],  // Same as "order"
-    "po": [6, 16, 26],        // Same as "purchase order"
-    "customer": [7, 17, 27],
-    "product": [8, 18, 28],
-    "price": [9, 19, 29],
+    // Discounts (dimensions 0-9)
+    "discount": [0, 1, 2],
+    "discounts": [0, 1, 2],
+    "volume": [0, 1, 3],
+    "percent": [0, 2, 3],
+
+    // Returns (dimensions 10-19)
+    "return": [10, 11, 12],
+    "returns": [10, 11, 12],
+    "refund": [10, 11, 13],
+    "back": [10, 12, 13],
+    "send": [10, 11, 14],
+
+    // Products/items (dimensions 20-29)
+    "product": [20, 21, 22],
+    "products": [20, 21, 22],
+    "item": [20, 21, 23],
+    "something": [20, 22, 23],
+    "opened": [20, 24, 25],
+    "laptop": [20, 26, 27],
+    "electronics": [20, 26, 28],
+    "equipment": [20, 26, 29],
+
+    // Time periods (dimensions 30-39)
+    "days": [30, 31, 32],
+    "within": [30, 31, 33],
+    "long": [30, 32, 33],
+    "many": [30, 31, 34],
+
+    // Credit/Payment (dimensions 40-49)
+    "credit": [40, 41, 42],
+    "payment": [40, 41, 43],
+    "pay": [40, 43, 44],
+    "paid": [40, 43, 44],
+    "late": [40, 45, 46],
+    "overdue": [40, 45, 47],
+
+    // Terms (dimensions 50-59)
+    "terms": [50, 51, 52],
+    "policy": [50, 51, 53],
+
+    // Orders (dimensions 60-69)
+    "order": [60, 61, 62],
+    "orders": [60, 61, 62],
+    "purchase": [60, 61, 63],
+    "over": [60, 62, 64],
+
+    // Business/Customer (dimensions 70-79)
+    "business": [70, 71, 72],
+    "businesses": [70, 71, 72],
+    "customer": [70, 71, 73],
+    "customers": [70, 71, 73],
+    "new": [70, 74, 75],
+
+    // Actions (dimensions 80-89)
+    "get": [80, 81, 82],
+    "offer": [80, 81, 83],
+    "apply": [80, 84, 85],
+    "contact": [80, 84, 86],
+
+    // Questions (dimensions 90-99)
+    "what": [90, 91, 92],
+    "how": [90, 91, 93],
+    "who": [90, 91, 94],
+    "can": [90, 95, 96],
+    "do": [90, 95, 97],
+
+    // Off-topic markers (dimensions 100-109)
+    "shipping": [100, 101, 102],
+    "international": [100, 103, 104],
+    "installation": [105, 106, 107],
+    "services": [105, 106, 108],
+
+    // Account/application (dimensions 40-49, overlaps with credit)
+    "account": [40, 41, 48],
+    "application": [40, 41, 49],
+    "applications": [40, 41, 49],
+    "require": [40, 42, 49],
+    "references": [80, 84, 86, 48],  // Related to both contact and application
   };
 
   // Set dimensions based on words present

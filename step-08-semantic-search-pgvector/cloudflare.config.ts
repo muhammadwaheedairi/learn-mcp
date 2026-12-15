@@ -39,6 +39,9 @@ export default defineConfig({
       }),
       // Workers AI for embeddings (bge-m3, 1,024 dimensions)
       AI: bindings.ai(),
+      // Embeddings provider: "test" for deterministic test embedder, empty/undefined for Workers AI (default).
+      // Set in vitest.config.ts for tests, empty in production.
+      EMBEDDINGS_PROVIDER: bindings.text(""),
     },
   },
 });
