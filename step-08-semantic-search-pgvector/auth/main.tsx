@@ -1,5 +1,5 @@
 // The pages a person sees while connecting Stockroom to Claude or ChatGPT.
-// Three pages, so a plain switch on the path instead of a router library.
+// Four pages, so a plain switch on the path instead of a router library.
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BarChart3, Check, Copy, Search, ShieldCheck, Store } from "lucide-react";
@@ -23,12 +23,12 @@ function Page() {
   }
 }
 
-const TAGLINE = "Your team's orders, sales and policies, inside Claude and ChatGPT.";
+const TAGLINE = "Your company rules, inside Claude and ChatGPT.";
 
 const features = [
-  { icon: BarChart3, title: "Orders and summaries in your chat", text: "Page through orders, record new ones, and get sales totals by month, product or customer." },
-  { icon: Search, title: "Policy answers with sources", text: "Ask about discounts or returns in your own words. Every answer cites its document and line, or says the policies don't cover it." },
-  { icon: ShieldCheck, title: "Every company kept apart", text: "Each company's orders, documents and searches stay private to its own people." },
+  { icon: BarChart3, title: "Order summaries in your chat", text: "Page orders, record new ones, and view sales by month or customer." },
+  { icon: Search, title: "Policy answers with sources", text: "Ask about returns or discounts. Every answer cites the source document." },
+  { icon: ShieldCheck, title: "Every company kept apart", text: "Each company's orders, documents and searches stay private to its team." },
 ];
 
 function Brand() {
@@ -75,50 +75,42 @@ function ConnectorUrl({ dark = false }: { dark?: boolean }) {
   );
 }
 
-// Desktop: the dark left panel. It is as tall as the window and scrolls
-// inside itself when the window is short, so the gaps never collapse.
+// Desktop: the dark left panel.
 function Intro() {
   return (
-    <section className="relative hidden overflow-hidden bg-primary text-primary-foreground lg:sticky lg:top-0 lg:block lg:h-svh lg:self-start">
-      <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-primary-foreground/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -left-24 size-96 rounded-full bg-primary-foreground/5 blur-3xl" />
-      <div className="relative h-full overflow-y-auto">
-        <div className="flex min-h-full flex-col justify-between gap-8 p-10 xl:p-12">
-          <Brand />
-          <div className="max-w-md space-y-6 xl:space-y-8">
-            <div className="space-y-3">
-              <h1 className="text-3xl font-semibold leading-tight tracking-tight xl:text-4xl">{TAGLINE}</h1>
-              <p className="text-primary-foreground/70">Sign in once, then ask about your orders, sales and policies from any chat.</p>
-            </div>
-            <ul className="space-y-4 xl:space-y-5">
-              {features.map(({ icon: Icon, title, text }) => (
-                <li key={title} className="flex gap-4">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/10">
-                    <Icon className="size-4" />
-                  </div>
-                  <div>
-                    <p className="font-medium">{title}</p>
-                    <p className="text-sm text-primary-foreground/70">{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="max-w-md"><ConnectorUrl dark /></div>
+    <section className="relative hidden flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
+      <div className="relative"><Brand /></div>
+      <div className="relative max-w-md space-y-10">
+        <div className="space-y-4">
+          <h1 className="text-4xl font-semibold leading-tight tracking-tight">{TAGLINE}</h1>
+          <p className="text-primary-foreground/70">Sign in once, then search orders and policies in chat.</p>
         </div>
+        <ul className="space-y-6">
+          {features.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex gap-4">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/10">
+                <Icon className="size-4" />
+              </div>
+              <div>
+                <p className="font-medium">{title}</p>
+                <p className="text-sm text-primary-foreground/70">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
+      <div className="relative max-w-md"><ConnectorUrl dark /></div>
     </section>
   );
 }
 
-// Mobile and tablet: a dark header the form card rises over.
+
+// Mobile: a dark header the form card rises over.
 function MobileHeader() {
   return (
-    <header className="bg-primary px-4 pt-10 pb-20 text-primary-foreground sm:pt-14 lg:hidden">
-      <div className="mx-auto w-full max-w-md">
-        <Brand />
-        <h1 className="mt-6 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{TAGLINE}</h1>
-      </div>
+    <header className="bg-primary px-6 pt-10 pb-20 text-primary-foreground lg:hidden">
+      <Brand />
+      <h1 className="mt-6 text-2xl font-semibold leading-tight tracking-tight">{TAGLINE}</h1>
     </header>
   );
 }
@@ -147,9 +139,9 @@ createRoot(document.getElementById("root")!).render(
     <main className="flex min-h-svh flex-col bg-background lg:grid lg:grid-cols-2">
       <Intro />
       <MobileHeader />
-      <section className="-mt-12 flex flex-1 justify-center px-4 pb-12 lg:mt-0 lg:items-center lg:px-10 lg:py-10">
-        <div className="w-full max-w-md space-y-10">
-          <div className="[&>*]:shadow-lg lg:[&>*]:shadow-sm">
+      <section className="-mt-12 flex flex-1 justify-center px-4 pb-12 lg:mt-0 lg:items-center lg:p-10">
+        <div className="w-full max-w-sm space-y-10">
+          <div>
             <Page />
           </div>
           <MobileExtras />

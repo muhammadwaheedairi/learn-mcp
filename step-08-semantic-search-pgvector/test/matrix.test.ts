@@ -12,6 +12,8 @@ export const TABLES = [
   "sales.products",
   "sales.orders",
   "sales.order_items",
+  "sales.policy_documents",
+  "sales.policy_passages",
 ] as const;
 
 const count = async (c: Client, table: string) =>
@@ -31,6 +33,22 @@ beforeAll(async () => {
          customer_city, product_sku, product_name, category, category_buyer, unit_price, quantity
        FROM staging.flat_sales WHERE org_id = 'demo-company' LIMIT 3`, [A]),
   );
+  // Add policy document and passage for company A (for policy tables in TABLES)
+  await db(async (c) => {
+    await c.query("BEGIN");
+    await c.query("SELECT set_config('app.tenant_id', $1, true)", [A]);
+    await c.query(
+      `INSERT INTO sales.policy_documents (org_id, document_id, title, file)
+       VALUES ($1, 'test-policy', 'Test Policy', 'test.md')`,
+      [A]
+    );
+    await c.query(
+      `INSERT INTO sales.policy_passages (org_id, document_id, line, content, embedding)
+       VALUES ($1, 'test-policy', 1, 'Test rule.', $2::vector)`,
+      [A, JSON.stringify(new Array(1024).fill(0.1))]
+    );
+    await c.query("COMMIT");
+  });
 });
 
 describe.each(TABLES)("data matrix: %s", (table) => {

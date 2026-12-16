@@ -37,17 +37,18 @@ describe("stockroom_connector", () => {
     const truncate = await run((q) => tablesWith(q, "stockroom_connector", "TRUNCATE"));
     const del = await run((q) => tablesWith(q, "stockroom_connector", "DELETE"));
     expect(truncate).toEqual([]);
-    expect(del).toEqual([]);
+    // DELETE is allowed on policy tables (for add_policy_document to replace documents)
+    expect(del).toEqual(["sales.policy_documents", "sales.policy_passages"]);
   });
 
-  it("can UPDATE only company_settings, never a sales or staging table", async () => {
+  it("can UPDATE only company_settings, products (for embeddings), and policy tables", async () => {
     const tables = await run((q) => tablesWith(q, "stockroom_connector", "UPDATE"));
-    expect(tables).toEqual(["public.company_settings"]);
+    expect(tables).toEqual(["public.company_settings", "sales.policy_documents", "sales.policy_passages", "sales.products"]);
   });
 
-  it("can INSERT only into company_settings, orders and order_items", async () => {
+  it("can INSERT only into company_settings, orders, order_items, and policy tables", async () => {
     const tables = await run((q) => tablesWith(q, "stockroom_connector", "INSERT"));
-    expect(tables).toEqual(["public.company_settings", "sales.order_items", "sales.orders"]);
+    expect(tables).toEqual(["public.company_settings", "sales.order_items", "sales.orders", "sales.policy_documents", "sales.policy_passages"]);
   });
 
   it("the owner has no TRUNCATE right on any table either", async () => {

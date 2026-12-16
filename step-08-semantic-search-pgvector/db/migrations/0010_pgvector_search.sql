@@ -95,3 +95,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON sales.policy_documents, sales.policy_pas
 -- The connector can update product descriptions (for embedding)
 -- (SELECT was already granted in 0006_connector_role.sql line 38)
 GRANT UPDATE ON sales.products TO stockroom_connector;
+
+-- Revoke TRUNCATE on policy tables and company_settings (from 0008_no_truncate.sql pattern)
+-- TRUNCATE bypasses RLS and would let one company delete another's data
+REVOKE TRUNCATE ON sales.policy_documents, sales.policy_passages, public.company_settings
+  FROM stockroom_connector, neondb_owner;

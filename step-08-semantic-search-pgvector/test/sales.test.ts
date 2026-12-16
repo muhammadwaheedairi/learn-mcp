@@ -21,21 +21,23 @@ beforeAll(async () => {
 describe("migrations", () => {
   it("were applied once, in order (global setup also ran them twice)", async () => {
     const names = await db(async (c) => (await c.query("SELECT name FROM public.schema_migrations ORDER BY name")).rows.map((r) => r.name));
-    expect(names).toHaveLength(9);
+    expect(names).toHaveLength(11);
     expect(names[0]).toBe("0001_flat_sales.sql");
     expect(names[4]).toBe("0005_drop_intermediate_tables.sql");
     expect(names[5]).toBe("0006_connector_role.sql");
     expect(names[6]).toBe("0007_row_level_security.sql");
     expect(names[7]).toBe("0008_no_truncate.sql");
     expect(names[8]).toBe("0009_company_settings.sql");
+    expect(names[9]).toBe("0010_pgvector_search.sql");
+    expect(names[10]).toBe("0011_revoke_truncate.sql");
   });
 
-  it("left only the five sales tables and the flat spreadsheet", async () => {
+  it("left the seven sales tables, two policy tables, and the flat spreadsheet", async () => {
     const rows = await db(async (c) =>
       (await c.query(`SELECT table_schema || '.' || table_name AS t FROM information_schema.tables
                       WHERE table_schema IN ('sales','staging') ORDER BY 1`)).rows.map((r) => r.t));
     expect(rows).toEqual([
-      "sales.categories", "sales.customers", "sales.order_items", "sales.orders", "sales.products", "staging.flat_sales",
+      "sales.categories", "sales.customers", "sales.order_items", "sales.orders", "sales.policy_documents", "sales.policy_passages", "sales.products", "staging.flat_sales",
     ]);
   });
 
@@ -85,13 +87,13 @@ describe("constraints reject bad data", () => {
 });
 
 describe("describe_schema", () => {
-  it("lists the five sales tables with keys that include the company", async () => {
+  it("lists the seven sales tables with keys that include the company", async () => {
     const r = await callTool("describe_schema", {}, ayesha);
     expect(r.result?.isError).toBeFalsy();
     const tables = r.result?.structuredContent?.tables as {
       name: string; primaryKey: string[]; foreignKeys: { references: string }[];
     }[];
-    expect(tables.map((t) => t.name).sort()).toEqual(["categories", "customers", "order_items", "orders", "products"]);
+    expect(tables.map((t) => t.name).sort()).toEqual(["categories", "customers", "order_items", "orders", "policy_documents", "policy_passages", "products"]);
     for (const t of tables) expect(t.primaryKey[0]).toBe("org_id");
     const items = tables.find((t) => t.name === "order_items");
     expect(items?.foreignKeys.map((f) => f.references).sort()).toEqual(["sales.orders", "sales.products"]);

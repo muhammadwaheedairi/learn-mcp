@@ -51,6 +51,13 @@ export default defineConfig(async () => {
       // runtime can take a few seconds. Neon can also need a moment to wake.
       testTimeout: 30_000,
       hookTimeout: 60_000,
+      // Run test files sequentially to avoid dropping Neon connections
+      fileParallelism: false,
+      // Single worker to avoid connection pool exhaustion
+      maxWorkers: 1,
+      minWorkers: 1,
+      // Retry tests to handle transient Neon serverless cold-start connection drops
+      retry: 2,
     },
   };
 });

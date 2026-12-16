@@ -27,8 +27,9 @@ export async function embed(
     return input.map(text => testEmbed(text));
   }
 
-  // Workers AI bge-m3
-  const result = await ai.run(MODEL, { text: input }) as {
+  // Workers AI bge-m3 (handles both Worker binding { data } and REST API { result: { data } })
+  const raw = await ai.run(MODEL, { text: input }) as {
+    data?: number[][];
     result?: {
       data?: number[][];
       shape?: number[];
@@ -37,15 +38,15 @@ export async function embed(
     errors?: unknown[];
   };
 
-  if (!result.success || result.errors?.length) {
-    throw new Error(`Workers AI error: ${JSON.stringify(result.errors)}`);
+  if (raw.success === false || raw.errors?.length) {
+    throw new Error(`Workers AI error: ${JSON.stringify(raw.errors)}`);
   }
 
-  if (!result.result?.data) {
-    throw new Error(`Workers AI returned no data: ${JSON.stringify(result)}`);
-  }
+  const embeddings = raw.data ?? raw.result?.data;
 
-  const embeddings = result.result.data;
+  if (!embeddings) {
+    throw new Error(`Workers AI returned no data: ${JSON.stringify(raw)}`);
+  }
 
   // Validate dimensions: every vector must have exactly 1,024 numbers
   for (let i = 0; i < embeddings.length; i++) {
@@ -175,6 +176,15 @@ function testEmbed(text: string): number[] {
 
   // All-zero vector for unknown text
   return vector;
+}
+
+/**
+ * Similarity threshold: passages below this score are ignored and the search abstains.
+ * Tuned from the question set in evals/retrieval.json (step 08 prompt 7).
+ * Test embedder uses 0.45, real Workers AI model uses 0.5.
+ */
+export function getSimilarityThreshold(provider?: string): number {
+  return provider === "test" ? 0.45 : 0.5;
 }
 
 /**

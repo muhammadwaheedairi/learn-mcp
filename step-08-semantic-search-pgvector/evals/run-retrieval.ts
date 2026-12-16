@@ -8,6 +8,7 @@
 
 import { readFile } from "node:fs/promises";
 import { Client } from "pg";
+import { getSimilarityThreshold } from "../src/embeddings.js";
 
 // Load environment from .dev.vars
 try {
@@ -188,11 +189,6 @@ async function embed(
   }
 
   return embeddings;
-}
-
-// Similarity threshold
-function getSimilarityThreshold(provider?: string): number {
-  return provider === "test" ? 0.45 : 0.5;
 }
 
 // Search function (same logic as src/search.ts but self-contained)

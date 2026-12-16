@@ -3,17 +3,8 @@
 
 import { z } from "zod";
 import type { Client } from "pg";
-import { embed } from "./embeddings";
+import { embed, getSimilarityThreshold } from "./embeddings";
 import { env } from "cloudflare:workers";
-
-/**
- * Similarity threshold: passages below this score are ignored and the search abstains.
- * TODO: Tune this from the question set in evals/retrieval.json (step 08 prompt 7).
- * Test embedder uses 0.45 (tuned from eval results), real model uses 0.5.
- */
-function getSimilarityThreshold(provider?: string): number {
-  return provider === "test" ? 0.35 : 0.5;
-}
 
 export const SearchPolicyInputSchema = z.object({
   question: z.string().min(1).describe("The question to search for in the sales policies"),

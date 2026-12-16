@@ -26,7 +26,12 @@ async function loadMigrations(): Promise<Migration[]> {
 }
 
 async function applyMigrations(connectionString: string, label: string, migrations: Migration[]) {
-  const client = new Client({ connectionString, connectionTimeoutMillis: 10_000 });
+  const client = new Client({
+    connectionString,
+    connectionTimeoutMillis: 30_000,  // Increased to 30s for stability
+    statement_timeout: 30_000,
+    query_timeout: 30_000,
+  });
   client.on("error", (err) => console.error("pg client error:", err.message));
 
   try {

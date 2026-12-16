@@ -31,7 +31,7 @@ export interface AuthSettings {
 // The claim in the access token that carries the company chosen at connect.
 export const ORG_CLAIM = "org_id";
 
-// Pages in the React app (web/). Better Auth redirects the browser to them.
+// Pages in the React app (auth/). Better Auth redirects the browser to them.
 export const PAGES = {
   signIn: "/sign-in",
   selectCompany: "/select-company",
