@@ -1,0 +1,17 @@
+# Better Auth secret for signing tokens (run `openssl rand -base64 32` in terminal)
+BETTER_AUTH_SECRET=replace-with-a-long-random-string
+
+# Better Auth base URL for local development
+BETTER_AUTH_URL=http://localhost:8787
+
+# Hyperdrive local connection strings (pointing to step-9-test branch with stockroom_connector role)
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:YOUR_CONNECTOR_PASSWORD@YOUR_STEP9_TEST_HOST/neondb?sslmode=require
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://stockroom_connector:YOUR_CONNECTOR_PASSWORD@YOUR_STEP9_TEST_HOST/enterprise_db?sslmode=require
+
+# Test database connection strings (OWNER role for test setup/fixtures)
+DATABASE_URL_TEST=postgresql://neondb_owner:YOUR_OWNER_PASSWORD@YOUR_STEP9_TEST_HOST/neondb?sslmode=require
+DATABASE_URL_TEST_ENTERPRISE=postgresql://neondb_owner:YOUR_OWNER_PASSWORD@YOUR_STEP9_TEST_HOST/enterprise_db?sslmode=require
+
+# Test database connection strings (stockroom_connector role for RLS / data matrix tests)
+DATABASE_URL_TEST_CONNECTOR=postgresql://stockroom_connector:YOUR_CONNECTOR_PASSWORD@YOUR_STEP9_TEST_HOST/neondb?sslmode=require
+DATABASE_URL_TEST_CONNECTOR_ENTERPRISE=postgresql://stockroom_connector:YOUR_CONNECTOR_PASSWORD@YOUR_STEP9_TEST_HOST/enterprise_db?sslmode=require
