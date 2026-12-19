@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { forTenant } from "./db";
 import type { Caller } from "./identity";
-import { unavailable } from "./sales-tools";
+import { readOnly, readOnlyQuery, unavailable } from "./sales-tools";
 
 // No org_id, unit_price, order_number or date here on purpose: the server
 // sets them (company from the token, price from the catalog).
@@ -34,15 +34,81 @@ function fail(text: string) {
 }
 
 export function registerCreateOrder(server: McpServer, caller: Caller): void {
+  // Interactive form launcher: loads customers & products and renders OrderForm widget
+  server.registerTool(
+    "open_order_form",
+    {
+      title: "Open new order form",
+      description:
+        "Use this when the user wants to CREATE, PLACE, or ADD a new order (e.g., 'create a new order', 'I want to place an order', 'open order form'). " +
+        "Loads the company's customers and products and opens an interactive order entry form in the chat where the user can pick a customer, add product lines, see the live total, and submit. " +
+        "If the user already provided exact customer_email and SKUs/quantities, you may call create_order directly instead.",
+      inputSchema: z.object({}).strict(),
+      outputSchema: z.object({
+        customers: z.array(
+          z.object({
+            id: z.string(),
+            name: z.string(),
+            email: z.string(),
+          }),
+        ),
+        products: z.array(
+          z.object({
+            id: z.string(),
+            sku: z.string(),
+            name: z.string(),
+            price: z.number(),
+          }),
+        ),
+      }),
+      annotations: { title: "Open new order form", ...readOnly },
+      _meta: {
+        ui: {
+          resourceUri: "ui://widgets/order-form",
+        },
+        "ui/resourceUri": "ui://widgets/order-form",
+      },
+    },
+    async () => {
+      try {
+        const data = await readOnlyQuery(caller, async (client) => {
+          const custRes = await client.query(
+            `SELECT id::text AS id, name, email FROM sales.customers WHERE org_id = $1 ORDER BY name ASC LIMIT 100`,
+            [caller.orgId],
+          );
+          const prodRes = await client.query(
+            `SELECT id::text AS id, sku, name, current_price::float8 AS price FROM sales.products WHERE org_id = $1 ORDER BY name ASC LIMIT 100`,
+            [caller.orgId],
+          );
+          return {
+            customers: custRes.rows as Array<{ id: string; name: string; email: string }>,
+            products: prodRes.rows as Array<{ id: string; sku: string; name: string; price: number }>,
+          };
+        });
+
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Opened the new order form with ${data.customers.length} customer(s) and ${data.products.length} product(s). Fill in the form to create an order.`,
+            },
+          ],
+          structuredContent: data,
+        };
+      } catch (error) {
+        return unavailable("open_order_form", error);
+      }
+    },
+  );
+
+  // Transactional order creation tool (called directly by the model or by OrderForm via app.callServerTool)
   server.registerTool(
     "create_order",
     {
       title: "Create order",
       description:
-        "Creates one new order for a customer of the user's own company, with 1 to 50 lines. " +
-        "Give the customer's email and each product's SKU and quantity. Prices come from the catalog " +
-        "at the moment of sale and cannot be set here. The order is saved completely or not at all. " +
-        "Use list_orders to look at existing orders.",
+        "Creates a new order for an existing customer email and one or more existing product SKUs with quantities. " +
+        "Called directly when customer_email and product SKUs are known, or called automatically when the user submits the OrderForm widget.",
       inputSchema: CreateOrderInput,
       outputSchema: z.object({
         order_number: z.string(),
@@ -57,6 +123,12 @@ export function registerCreateOrder(server: McpServer, caller: Caller): void {
         destructiveHint: false,
         idempotentHint: false,
         openWorldHint: false,
+      },
+      _meta: {
+        ui: {
+          resourceUri: "ui://widgets/order-form",
+        },
+        "ui/resourceUri": "ui://widgets/order-form",
       },
     },
     async ({ customer_email, lines }) => {

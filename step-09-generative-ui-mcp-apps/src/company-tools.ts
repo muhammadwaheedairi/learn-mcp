@@ -21,7 +21,7 @@ interface CompanySettings {
 }
 
 // Reads settings from cache first, falls back to database
-async function getSettings(caller: Caller): Promise<CompanySettings | null> {
+export async function getSettings(caller: Caller): Promise<CompanySettings | null> {
   const cacheKey = tenantKey(caller, "settings");
 
   // Try cache first

@@ -4,6 +4,10 @@ import type { Caller } from "./identity";
 import { isoDate } from "./orders-tools";
 import { readOnly, readOnlyQuery, unavailable } from "./sales-tools";
 import { NORM_FROM, rev } from "./sales-questions";
+import { getSettings } from "./company-tools"; // now exported (see company-tools patch)
+import { safeError } from "./safe-error";
+
+const DEFAULT_CURRENCY = "USD";
 
 const SummaryInput = z
   .object({
@@ -51,24 +55,45 @@ export const TOTALS = `SELECT COALESCE(round(sum(i.quantity * i.unit_price), 2),
        count(DISTINCT o.id)::int AS orders
 ${NORM_FROM}${FILTERS}`;
 
+// The company's currency for the chart. A settings failure must never break
+// the sales numbers, so it falls back to the default.
+async function companyCurrency(caller: Caller): Promise<string> {
+  try {
+    return (await getSettings(caller))?.currency ?? DEFAULT_CURRENCY;
+  } catch (error) {
+    console.error("get_sales_summary currency lookup failed", safeError(error));
+    return DEFAULT_CURRENCY;
+  }
+}
+
 export function registerSummaryTools(server: McpServer, caller: Caller): void {
   server.registerTool(
     "get_sales_summary",
     {
       title: "Sales summary",
       description:
-        "Adds up the user's own company's sales by month, by product or by customer, optionally inside a date range. " +
-        "Gives revenue (quantity times the price at the time of sale) and number of orders for each group, plus the totals for the whole range. " +
-        "Returns at most 36 groups: the most recent months, or the top products or customers by revenue; groups_total says how many exist. " +
-        "To see individual orders use list_orders. For the ten fixed business questions use answer_business_question.",
+        "Use this when the user wants to see TRENDS, TOTALS, or COMPARE sales performance (not individual orders). " +
+        "Shows aggregated sales data as a visual chart grouped by month, product, or customer. " +
+        "Perfect for: 'show me sales trends', 'what are my top products', 'revenue by month', " +
+        "'which customers buy the most', 'sales performance this quarter', 'compare products by revenue'. " +
+        "Returns revenue totals, order counts, the company currency, and visual breakdown. " +
+        "For viewing individual order details, use list_orders instead. " +
+        "To create a new order, use create_order.",
       inputSchema: SummaryInput,
       outputSchema: z.object({
         group_by: z.string(),
+        currency: z.string().describe("The company's 3-letter currency code, e.g. USD or PKR."),
         totals: z.object({ revenue: z.number(), orders: z.number(), average_order_value: z.number().nullable() }),
         groups: z.array(z.record(z.string(), z.unknown())),
         groups_total: z.number(),
       }),
       annotations: { title: "Sales summary", ...readOnly },
+      _meta: {
+        ui: {
+          resourceUri: "ui://widgets/sales-chart",
+        },
+        "ui/resourceUri": "ui://widgets/sales-chart",
+      },
     },
     async ({ group_by, from_date, to_date, limit }) => {
       try {
@@ -78,6 +103,7 @@ export function registerSummaryTools(server: McpServer, caller: Caller): void {
           const rows = (await client.query(GROUPS[group_by], [...base, limit])).rows as Array<Record<string, unknown>>;
           return { totals, rows };
         });
+        const currency = await companyCurrency(caller);
 
         const groupsTotal = out.rows.length > 0 ? (out.rows[0]!.groups_total as number) : 0;
         let groups = out.rows.map(({ groups_total: _t, ...rest }) => rest);
@@ -91,12 +117,12 @@ export function registerSummaryTools(server: McpServer, caller: Caller): void {
         const text =
           groups.length === 0
             ? "No sales match these filters for your company."
-            : `Sales by ${group_by}: ${groups.length} of ${groupsTotal} group(s). Total revenue ${totals.revenue} from ${totals.orders} order(s).` +
+            : `Sales by ${group_by}: ${groups.length} of ${groupsTotal} group(s). Total revenue ${totals.revenue} ${currency} from ${totals.orders} order(s).` +
               (groupsTotal > groups.length ? " The list is cut; narrow the dates or raise limit (max 36)." : "");
 
         return {
           content: [{ type: "text", text: `${text}\n${JSON.stringify(groups, null, 2)}` }],
-          structuredContent: { group_by, totals, groups, groups_total: groupsTotal },
+          structuredContent: { group_by, currency, totals, groups, groups_total: groupsTotal },
         };
       } catch (error) {
         return unavailable("get_sales_summary", error);
