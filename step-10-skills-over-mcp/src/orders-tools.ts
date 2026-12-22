@@ -117,11 +117,11 @@ export function registerOrderTools(
     {
       title: "List orders",
       description:
-        "Use this when the user wants to SEE, VIEW, or BROWSE individual orders (not totals). " +
-        "Shows a detailed table of orders with order numbers, dates, customers, line counts, and amounts. " +
-        "Perfect for: 'show me recent orders', 'what orders came in yesterday', 'find orders from customer@example.com', " +
-        "'list orders for SKU-123', 'orders between March 1 and March 15'. " +
-        "Returns up to 50 orders per page, newest first. If the user wants totals or aggregated sales data, use get_sales_summary instead.",
+        "Returns a paginated list of individual orders with order numbers, dates, customers, line counts, and amounts. " +
+        "Shows up to 50 orders per page, newest first. Date parameters use YYYY-MM-DD format. " +
+        "Opens an interactive orders table widget. " +
+        "Filter by date range, customer email, or product (SKU or name). " +
+        "Use this to view individual order details, not for aggregated totals (use get_sales_summary for that).",
       inputSchema: ListOrdersInput,
       outputSchema: z.object({
         orders: z.array(OrderRow),

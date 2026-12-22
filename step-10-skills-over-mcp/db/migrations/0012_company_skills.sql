@@ -25,3 +25,4 @@ GRANT SELECT, INSERT, UPDATE ON company_playbooks TO stockroom_connector;
 
 -- Index for lookups
 CREATE INDEX idx_company_playbooks_org ON company_playbooks(org_id);
+REVOKE TRUNCATE ON public.company_playbooks FROM neondb_owner;

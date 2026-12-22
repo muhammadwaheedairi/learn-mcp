@@ -166,10 +166,10 @@ export function registerSalesTools(server: McpServer, caller: Caller): void {
     {
       title: "Answer a sales question",
       description:
-        "Answers one of ten fixed sales questions for the user's own company: monthly_revenue, top_products, best_customers, " +
+        "Runs one of ten fixed SQL queries for your company: monthly_revenue, top_products, best_customers, " +
         "revenue_by_category, orders_by_city, average_order_value, repeat_customers, total_revenue, products_per_category, orders_per_customer. " +
-        "Use it for any question about sales numbers. Revenue means quantity times the price at the time of sale. " +
-        "It cannot answer anything outside these ten; for how the data is built use describe_schema.",
+        "Revenue is calculated as quantity × unit_price at time of sale. " +
+        "Cannot answer questions outside this fixed set.",
       inputSchema: z.object({ question: BusinessQuestion }).strict(),
       outputSchema: z.object({ question: z.string(), results: rowsSchema }),
       annotations: { title: "Answer a sales question", ...readOnly },

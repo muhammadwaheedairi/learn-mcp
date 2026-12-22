@@ -72,13 +72,11 @@ export function registerSummaryTools(server: McpServer, caller: Caller): void {
     {
       title: "Sales summary",
       description:
-        "Use this when the user wants to see TRENDS, TOTALS, or COMPARE sales performance (not individual orders). " +
-        "Shows aggregated sales data as a visual chart grouped by month, product, or customer. " +
-        "Perfect for: 'show me sales trends', 'what are my top products', 'revenue by month', " +
-        "'which customers buy the most', 'sales performance this quarter', 'compare products by revenue'. " +
-        "Returns revenue totals, order counts, the company currency, and visual breakdown. " +
-        "For viewing individual order details, use list_orders instead. " +
-        "To create a new order, use create_order.",
+        "Returns aggregated sales data grouped by month, product, or customer. " +
+        "Shows revenue totals, order counts, average order value, and the company's currency. " +
+        "Opens a visual sales chart when grouped by month. " +
+        "Date parameters use YYYY-MM-DD format. Limit parameter accepts 1-36 (default 10). " +
+        "Use this for trends and totals, not individual order details (use list_orders for that).",
       inputSchema: SummaryInput,
       outputSchema: z.object({
         group_by: z.string(),

@@ -4,7 +4,7 @@ BETTER_AUTH_SECRET=replace-with-a-long-random-string
 # Better Auth base URL for local development
 BETTER_AUTH_URL=http://localhost:8787
 
-# Hyperdrive local connection strings (pointing to step-9-test branch with stockroom_connector role)
+# Hyperdrive local connection strings (pointing to step- 10-test branch with stockroom_connector role)
 CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:YOUR_CONNECTOR_PASSWORD@YOUR_STEP9_TEST_HOST/neondb?sslmode=require
 CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://stockroom_connector:YOUR_CONNECTOR_PASSWORD@YOUR_STEP9_TEST_HOST/enterprise_db?sslmode=require
 

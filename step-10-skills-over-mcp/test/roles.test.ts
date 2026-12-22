@@ -41,14 +41,14 @@ describe("stockroom_connector", () => {
     expect(del).toEqual(["sales.policy_documents", "sales.policy_passages"]);
   });
 
-  it("can UPDATE only company_settings, products (for embeddings), and policy tables", async () => {
+  it("can UPDATE only company_playbooks, company_settings, products (for embeddings), and policy tables", async () => {
     const tables = await run((q) => tablesWith(q, "stockroom_connector", "UPDATE"));
-    expect(tables).toEqual(["public.company_settings", "sales.policy_documents", "sales.policy_passages", "sales.products"]);
+    expect(tables).toEqual(["public.company_playbooks", "public.company_settings", "sales.policy_documents", "sales.policy_passages", "sales.products"]);
   });
 
-  it("can INSERT only into company_settings, orders, order_items, and policy tables", async () => {
+  it("can INSERT only into company_playbooks, company_settings, orders, order_items, and policy tables", async () => {
     const tables = await run((q) => tablesWith(q, "stockroom_connector", "INSERT"));
-    expect(tables).toEqual(["public.company_settings", "sales.order_items", "sales.orders", "sales.policy_documents", "sales.policy_passages"]);
+    expect(tables).toEqual(["public.company_playbooks", "public.company_settings", "sales.order_items", "sales.orders", "sales.policy_documents", "sales.policy_passages"]);
   });
 
   it("the owner has no TRUNCATE right on any table either", async () => {

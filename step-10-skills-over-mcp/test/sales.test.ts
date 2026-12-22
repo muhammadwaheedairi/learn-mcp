@@ -21,7 +21,7 @@ beforeAll(async () => {
 describe("migrations", () => {
   it("were applied once, in order (global setup also ran them twice)", async () => {
     const names = await db(async (c) => (await c.query("SELECT name FROM public.schema_migrations ORDER BY name")).rows.map((r) => r.name));
-    expect(names).toHaveLength(11);
+    expect(names).toHaveLength(12);
     expect(names[0]).toBe("0001_flat_sales.sql");
     expect(names[4]).toBe("0005_drop_intermediate_tables.sql");
     expect(names[5]).toBe("0006_connector_role.sql");
@@ -30,6 +30,7 @@ describe("migrations", () => {
     expect(names[8]).toBe("0009_company_settings.sql");
     expect(names[9]).toBe("0010_pgvector_search.sql");
     expect(names[10]).toBe("0011_revoke_truncate.sql");
+    expect(names[11]).toBe("0012_company_skills.sql");
   });
 
   it("left the seven sales tables, two policy tables, and the flat spreadsheet", async () => {
