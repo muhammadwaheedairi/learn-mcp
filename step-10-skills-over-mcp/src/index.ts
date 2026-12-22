@@ -33,6 +33,7 @@ import {
 } from "./search";
 import { forTenant } from "./db";
 import { widgetMap, RESOURCE_MIME_TYPE } from "./widgets";
+import { createSkillsExtension } from "./skills";
 
 // Every tool here works only inside Stockroom's own data, so none of them
 // reaches the outside world.
@@ -47,6 +48,12 @@ const closedWorld = { openWorldHint: false } as const;
 function createServer({ authInfo }: McpRequestContext): McpServer {
   const caller: Caller = callerFrom(authInfo);
   const server = new McpServer({ name: "learn-mcp-step-10", version: "1.0.0" });
+
+  // Attach Skills extension (Step 10): serves monthly-sales-review skill to all
+  // companies. The extension is tenant-scoped with private caching for future
+  // per-company playbooks.
+  const skillsExt = createSkillsExtension(caller);
+  skillsExt.attach(server);
 
   // Register widget resources for MCP Apps (SDK v2 native)
     // Register widget resources for MCP Apps (SDK v2 native)
