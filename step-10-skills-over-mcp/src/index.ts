@@ -34,6 +34,7 @@ import {
 import { forTenant } from "./db";
 import { widgetMap, RESOURCE_MIME_TYPE } from "./widgets";
 import { createSkillsExtension } from "./skills";
+import { registerPlaybookTool } from "./playbook-tool";
 
 // Every tool here works only inside Stockroom's own data, so none of them
 // reaches the outside world.
@@ -144,6 +145,9 @@ function createServer({ authInfo }: McpRequestContext): McpServer {
   registerOrderTools(server, caller);
   registerSummaryTools(server, caller);
   registerCreateOrder(server, caller);
+
+  // Company playbook tool (step 10): admin-only tool to update playbook settings
+  registerPlaybookTool(server, caller);
 
   // Search by meaning (step 08): semantic search over policies and products.
   server.registerTool(
