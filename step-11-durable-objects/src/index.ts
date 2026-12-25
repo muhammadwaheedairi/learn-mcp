@@ -19,6 +19,7 @@ import { registerCreateOrder } from "./create-order-tool";
 import { registerSalesTools } from "./sales-tools";
 import { registerSummaryTools } from "./summary-tools";
 import { registerCompanyTools } from "./company-tools";
+import { registerDraftOrderTools } from "./draft-order-tools";
 import { handleAcceptInvitation } from "./accept-invitation";
 import {
   searchSalesPolicy,
@@ -35,6 +36,10 @@ import { forTenant } from "./db";
 import { widgetMap, RESOURCE_MIME_TYPE } from "./widgets";
 import { createSkillsExtension } from "./skills";
 import { registerPlaybookTool } from "./playbook-tool";
+import { enforceWriteRateLimit } from "./user-state";
+
+// Export the UserState Durable Object class so the runtime can instantiate it
+export { UserState } from "./user-state";
 
 // Every tool here works only inside Stockroom's own data, so none of them
 // reaches the outside world.
@@ -145,6 +150,9 @@ function createServer({ authInfo }: McpRequestContext): McpServer {
   registerOrderTools(server, caller);
   registerSummaryTools(server, caller);
   registerCreateOrder(server, caller);
+
+  // Draft order tools (step 11): add, view, clear and submit draft orders in Durable Objects
+  registerDraftOrderTools(server, caller);
 
   // Company playbook tool (step 10): admin-only tool to update playbook settings
   registerPlaybookTool(server, caller);
@@ -282,6 +290,9 @@ function createServer({ authInfo }: McpRequestContext): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: true, ...closedWorld },
     },
     async ({ content }) => {
+      const rateLimitError = await enforceWriteRateLimit(env, caller);
+      if (rateLimitError) return rateLimitError;
+
       // Admin-only check
       if (caller.role !== "admin") {
         return {

@@ -8,6 +8,7 @@ import { forTenant } from "./db";
 import type { Caller } from "./identity";
 import { tenantKey } from "./tenant";
 import { safeError } from "./safe-error";
+import { enforceWriteRateLimit } from "./user-state";
 
 const closedWorld = { openWorldHint: false } as const;
 
@@ -285,6 +286,9 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       },
     },
     async (input) => {
+      const rateLimitError = await enforceWriteRateLimit(env, caller);
+      if (rateLimitError) return rateLimitError;
+
       if (caller.role !== "admin") {
         return {
           content: [
@@ -399,6 +403,9 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       },
     },
     async (input) => {
+      const rateLimitError = await enforceWriteRateLimit(env, caller);
+      if (rateLimitError) return rateLimitError;
+
       if (caller.role !== "admin") {
         return {
           content: [
@@ -514,6 +521,9 @@ export function registerCompanyTools(server: McpServer, caller: Caller): void {
       },
     },
     async (input) => {
+      const rateLimitError = await enforceWriteRateLimit(env, caller);
+      if (rateLimitError) return rateLimitError;
+
       if (caller.role !== "admin") {
         return {
           content: [

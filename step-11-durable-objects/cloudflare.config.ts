@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, exports } from "cf/config";
 
 export default defineConfig({
   worker: {
@@ -13,6 +13,9 @@ export default defineConfig({
     assets: {
       notFoundHandling: "single-page-application",
       runWorkerFirst: ["/mcp", "/api/*", "/.well-known/*"],
+    },
+    exports: {
+      UserState: exports.durableObject({ storage: "sqlite" }),
     },
     env: {
       // Deployed Worker URL. .dev.vars overrides it with http://localhost:8787 locally.
@@ -42,6 +45,11 @@ export default defineConfig({
       // Embeddings provider: "test" for deterministic test embedder, empty/undefined for Workers AI (default).
       // Set in vitest.config.ts for tests, empty in production.
       EMBEDDINGS_PROVIDER: bindings.text(""),
+      // Durable Object for per-user state (drafts, rate limits)
+      USER_STATE: bindings.durableObject({
+        worker: "learn-mcp-step-11",
+        exportName: "UserState",
+      }),
     },
   },
 });

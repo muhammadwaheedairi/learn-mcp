@@ -1,8 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { env } from "cloudflare:workers";
 import type { Caller } from "./identity";
 import { forTenant } from "./db";
 import { safeError } from "./safe-error";
+import { enforceWriteRateLimit } from "./user-state";
 
 const closedWorld = { openWorldHint: false } as const;
 
@@ -131,6 +133,9 @@ export function registerPlaybookTool(server: McpServer, caller: Caller): void {
       annotations: { readOnlyHint: false, destructiveHint: false, ...closedWorld },
     },
     async (input) => {
+      const rateLimitError = await enforceWriteRateLimit(env, caller);
+      if (rateLimitError) return rateLimitError;
+
       // Admin-only check
       if (caller.role !== "admin") {
         return {
