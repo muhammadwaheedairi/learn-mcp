@@ -1,0 +1,5 @@
+# Better Auth secret for signing tokens (run `openssl rand -base64 32` in terminal)
+BETTER_AUTH_SECRET=replace-with-a-long-random-string
+
+# Better Auth base URL for local development
+BETTER_AUTH_URL=http://localhost:8787
