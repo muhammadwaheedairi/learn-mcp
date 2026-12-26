@@ -14,6 +14,8 @@ export const TABLES = [
   "sales.order_items",
   "sales.policy_documents",
   "sales.policy_passages",
+  "sales.imports",
+  "sales.import_errors",
 ] as const;
 
 const count = async (c: Client, table: string) =>
@@ -46,6 +48,16 @@ beforeAll(async () => {
       `INSERT INTO sales.policy_passages (org_id, document_id, line, content, embedding)
        VALUES ($1, 'test-policy', 1, 'Test rule.', $2::vector)`,
       [A, JSON.stringify(new Array(1024).fill(0.1))]
+    );
+    const imp = await c.query(
+      `INSERT INTO sales.imports (org_id, created_by, total_rows, status)
+       VALUES ($1, 'matrix-user', 1, 'in_progress') RETURNING id`,
+      [A]
+    );
+    await c.query(
+      `INSERT INTO sales.import_errors (org_id, import_id, row_number, row_data, error)
+       VALUES ($1, $2, 1, '{}'::jsonb, 'Matrix test error')`,
+      [A, imp.rows[0].id]
     );
     await c.query("COMMIT");
   });

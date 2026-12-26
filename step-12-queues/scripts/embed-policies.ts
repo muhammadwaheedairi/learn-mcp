@@ -194,7 +194,7 @@ async function main() {
   // 3. Put their org_ids here
 
   const companies: Company[] = [
-    { orgId: "HhQqcpZaiN37XImG9Of0usVCVqPjyvQU", tier: "shared" },
+    { orgId: "NHXa119qnG9Q6bz22Bd5RLYRyHUAe8F1", tier: "shared" },
     { orgId: "6b6JdISwDMdj8tNqQiSZGaV0yMHVdEC2", tier: "enterprise" },
   ];
 

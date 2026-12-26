@@ -1,11 +1,11 @@
 {
-  "name": "learn-mcp-step-10-hyperdrive",
+  "name": "learn-mcp-step-12",
   "origin": {
-    "host": "ep-xxx-enterprise.neon.tech",
+    "host": "",
     "port": 5432,
     "database": "neondb",
     "user": "stockroom_connector",
-    "password": "YOUR_ENTERPRISE_NEON_PASSWORD",
+    "password": "",
     "scheme": "postgres"
   },
   "caching": {

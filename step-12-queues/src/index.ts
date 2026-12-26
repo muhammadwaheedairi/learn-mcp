@@ -1,6 +1,7 @@
 import { McpServer, type McpRequestContext } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { env } from "cloudflare:workers";
+import type { MessageBatch } from "@cloudflare/workers-types/experimental";
 import { z } from "zod";
 import { requireMcpAuth } from "@better-auth/mcp";
 import { auth } from "./auth";
@@ -20,6 +21,8 @@ import { registerSalesTools } from "./sales-tools";
 import { registerSummaryTools } from "./summary-tools";
 import { registerCompanyTools } from "./company-tools";
 import { registerDraftOrderTools } from "./draft-order-tools";
+import { registerBulkImportTool, type OrderImportMessage } from "./bulk-import-tool";
+import { handleOrderImportQueue } from "./queue-consumer";
 import { handleAcceptInvitation } from "./accept-invitation";
 import {
   searchSalesPolicy,
@@ -153,6 +156,9 @@ function createServer({ authInfo }: McpRequestContext): McpServer {
 
   // Draft order tools (step 11): add, view, clear and submit draft orders in Durable Objects
   registerDraftOrderTools(server, caller);
+
+  // Bulk import orders (step 12): background import from CSV via Queues
+  registerBulkImportTool(server, caller);
 
   // Company playbook tool (step 10): admin-only tool to update playbook settings
   registerPlaybookTool(server, caller);
@@ -399,5 +405,10 @@ export default {
     }
     if (pathname === "/mcp") return protectedMcp(request);
     return new Response("Not Found", { status: 404 });
+  },
+
+  // Queue consumer: processes batches from ORDER_IMPORT_QUEUE and ORDER_IMPORT_DLQ
+  async queue(batch: MessageBatch, env: Env, ctx: ExecutionContext): Promise<void> {
+    await handleOrderImportQueue(batch as MessageBatch<OrderImportMessage>);
   },
 } satisfies ExportedHandler<Env>;

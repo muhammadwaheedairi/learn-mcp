@@ -1,4 +1,4 @@
-import { bindings, defineConfig, exports } from "cf/config";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
 
 export default defineConfig({
   worker: {
@@ -17,6 +17,23 @@ export default defineConfig({
     exports: {
       UserState: exports.durableObject({ storage: "sqlite" }),
     },
+    triggers: [
+      // Main queue consumer: processes import batches
+      triggers.queue({
+        name: "learn-mcp-step-12-order-imports",
+        maxBatchSize: 50,
+        maxBatchTimeout: 10,
+        maxRetries: 3,
+        deadLetterQueue: "learn-mcp-step-12-order-imports-dlq",
+      }),
+      // DLQ consumer: marks exhausted messages as failed
+      triggers.queue({
+        name: "learn-mcp-step-12-order-imports-dlq",
+        maxBatchSize: 10,
+        maxBatchTimeout: 5,
+        maxRetries: 1,
+      }),
+    ],
     env: {
       // Deployed Worker URL. .dev.vars overrides it with http://localhost:8787 locally.
       BETTER_AUTH_URL: bindings.text("https://learn-mcp-step-12.waheedmcp1.workers.dev"),
@@ -49,6 +66,10 @@ export default defineConfig({
       USER_STATE: bindings.durableObject({
         worker: "learn-mcp-step-12",
         exportName: "UserState",
+      }),
+      // Queue for bulk order imports (producer binding)
+      ORDER_IMPORT_QUEUE: bindings.queue({
+        name: "learn-mcp-step-12-order-imports",
       }),
     },
   },
