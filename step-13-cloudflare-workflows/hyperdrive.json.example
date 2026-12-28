@@ -1,0 +1,14 @@
+{
+  "name": "learn-mcp-step-13",
+  "origin": {
+    "host": "",
+    "port": 5432,
+    "database": "neondb",
+    "user": "stockroom_connector",
+    "password": "",
+    "scheme": "postgres"
+  },
+  "caching": {
+    "disabled": true
+  }
+}

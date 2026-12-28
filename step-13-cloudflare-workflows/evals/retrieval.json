@@ -1,0 +1,93 @@
+{
+  "description": "Retrieval eval: measures whether semantic search finds the right policy passage (top 3) or correctly abstains for off-topic questions",
+  "companies": {
+    "company-a": "policies/company-a.md",
+    "company-b": "policies/company-b.md"
+  },
+  "questions": [
+    {
+      "company": "company-a",
+      "question": "What discount do I get for a $6000 order?",
+      "expectedDocument": "discounts-policy",
+      "expectedLine": 7,
+      "note": "Direct match: orders over $5,000 get 10% discount (line 7: '3. Orders over $5,000...')"
+    },
+    {
+      "company": "company-a",
+      "question": "How long do I have to return something?",
+      "expectedDocument": "returns-policy",
+      "expectedLine": 13,
+      "note": "Semantic match: 'return something' → 'may be returned within 30 days' (line 13)"
+    },
+    {
+      "company": "company-a",
+      "question": "What happens if I pay late?",
+      "expectedDocument": "credit-terms",
+      "expectedLine": 24,
+      "note": "Semantic match: 'pay late' → 'late payments incur finance charge' (line 24)"
+    },
+    {
+      "company": "company-a",
+      "question": "Can I return an opened laptop?",
+      "expectedDocument": "returns-policy",
+      "expectedLine": 16,
+      "note": "Specific case: 'opened laptop' → 'electronics cannot be returned once opened' (line 16)"
+    },
+    {
+      "company": "company-a",
+      "question": "Do you offer payment terms for businesses?",
+      "expectedDocument": "credit-terms",
+      "expectedLine": 21,
+      "note": "Semantic match: 'payment terms for businesses' → 'Net 30 payment terms for approved business customers' (line 21)"
+    },
+    {
+      "company": "company-a",
+      "question": "Where are your international shipping destinations?",
+      "expectedDocument": "abstain",
+      "expectedLine": null,
+      "note": "Off-topic: uses only 'international' and 'shipping' which map to dimensions 100-109 (off-topic markers), with zero overlap with policy vocabulary (dimensions 0-99)"
+    },
+    {
+      "company": "company-b",
+      "question": "What's the discount for a $3000 order?",
+      "expectedDocument": "discounts-policy",
+      "expectedLine": 6,
+      "note": "Direct match: orders between $2,000 and $5,000 get 3% discount (line 6)"
+    },
+    {
+      "company": "company-b",
+      "question": "How many days do I have to send something back?",
+      "expectedDocument": "returns-policy",
+      "expectedLine": 13,
+      "note": "Semantic match: 'send something back' → 'may be returned within 14 days' (line 13)"
+    },
+    {
+      "company": "company-b",
+      "question": "What if my payment is overdue?",
+      "expectedDocument": "credit-terms",
+      "expectedLine": 24,
+      "note": "Semantic match: 'payment is overdue' → 'late payments incur finance charge' (line 24)"
+    },
+    {
+      "company": "company-b",
+      "question": "Can I get credit terms as a new business customer?",
+      "expectedDocument": "credit-terms",
+      "expectedLine": 21,
+      "note": "Semantic match: 'credit terms as a business customer' → 'Net 45 payment terms for approved business customers only' (line 21)"
+    },
+    {
+      "company": "company-b",
+      "question": "Who should I contact to apply for a credit account?",
+      "expectedDocument": "credit-terms",
+      "expectedLine": 22,
+      "note": "Related to credit: should find credit application requirements (line 22)"
+    },
+    {
+      "company": "company-b",
+      "question": "Do you offer installation services for equipment?",
+      "expectedDocument": "abstain",
+      "expectedLine": null,
+      "note": "Off-topic: installation services not covered in these documents"
+    }
+  ]
+}

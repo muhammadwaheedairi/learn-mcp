@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* dark: variant follows the host's .dark class, not the OS setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens from design.md (Webflow Modern). "static" keeps every variable in the
+   output, so the .dark overrides below always have something to override. */
+@theme static {
+  --color-primary: #146ef5;
+  --color-primary-hover: #2f7cf6;
+  --color-primary-pressed: #0f54c1;
+  --color-ink: #080808;
+  --color-muted: #5c5c5c;
+  --color-border: #e0e0e0;
+  --color-surface: #f7f7f7;
+  --color-canvas: #ffffff;
+  --color-error: #d92d20;
+  --font-sans: "WF Visual Sans Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}
+
+/* Same token names, dark values. Widgets use bg-canvas, text-ink and so on,
+   so they switch themes without any dark: classes. */
+.dark {
+  --color-primary: #5a98f7;
+  --color-primary-hover: #7bb0fa;
+  --color-primary-pressed: #2f7cf6;
+  --color-ink: #f5f5f5;
+  --color-muted: #a3a3a3;
+  --color-border: #333333;
+  --color-surface: #1f1f1f;
+  --color-canvas: #141414;
+  --color-error: #f97066;
+}

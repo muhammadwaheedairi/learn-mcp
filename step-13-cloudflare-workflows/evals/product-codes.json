@@ -1,0 +1,21 @@
+{
+  "description": "Product code eval: tests whether semantic search finds products by SKU/code, or if keyword search is needed",
+  "note": "If semantic search scores poorly on exact codes, hybrid search (semantic + keyword) may help",
+  "questions": [
+    {
+      "company": "company-a",
+      "query": "WH-1000",
+      "note": "Exact SKU search - should find product with SKU WH-1000"
+    },
+    {
+      "company": "company-a",
+      "query": "product WH-1000",
+      "note": "SKU with context word - should find WH-1000"
+    },
+    {
+      "company": "company-a",
+      "query": "find WH-1000 specifications",
+      "note": "SKU in natural language - should find WH-1000"
+    }
+  ]
+}
