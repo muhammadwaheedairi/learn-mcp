@@ -3,7 +3,7 @@ import { bindings, defineConfig, exports, triggers } from "cf/config";
 export default defineConfig({
   worker: {
     name: "learn-mcp-step-13",
-    compatibilityDate: "2026-08-22",
+    compatibilityDate: "2026-12-28",
     entrypoint: "src/index.ts",
     workersDev: true,
     previewUrls: false,
@@ -16,6 +16,9 @@ export default defineConfig({
     },
     exports: {
       UserState: exports.durableObject({ storage: "sqlite" }),
+      GenerateSalesReportWorkflow: exports.workflow({
+        name: "learn-mcp-step-13-sales-report",
+      }),
     },
     triggers: [
       // Main queue consumer: processes import batches
@@ -70,6 +73,12 @@ export default defineConfig({
       // Queue for bulk order imports (producer binding)
       ORDER_IMPORT_QUEUE: bindings.queue({
         name: "learn-mcp-step-13-order-imports",
+      }),
+      // Workflow for durable year-end sales reports
+      SALES_REPORT_WORKFLOW: bindings.workflow({
+        name: "learn-mcp-step-13-sales-report",
+        worker: "learn-mcp-step-13",
+        exportName: "GenerateSalesReportWorkflow",
       }),
     },
   },

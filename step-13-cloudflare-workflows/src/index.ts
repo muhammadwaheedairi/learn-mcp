@@ -40,9 +40,11 @@ import { widgetMap, RESOURCE_MIME_TYPE } from "./widgets";
 import { createSkillsExtension } from "./skills";
 import { registerPlaybookTool } from "./playbook-tool";
 import { enforceWriteRateLimit } from "./user-state";
+import { registerSalesReportTools } from "./sales-report-tools";
 
 // Export the UserState Durable Object class so the runtime can instantiate it
 export { UserState } from "./user-state";
+export { GenerateSalesReportWorkflow } from "./sales-report-workflow";
 
 // Every tool here works only inside Stockroom's own data, so none of them
 // reaches the outside world.
@@ -159,6 +161,9 @@ function createServer({ authInfo }: McpRequestContext): McpServer {
 
   // Bulk import orders (step 12): background import from CSV via Queues
   registerBulkImportTool(server, caller);
+
+  // Durable sales reports (step 13): start and inspect Workflows
+  registerSalesReportTools(server, caller);
 
   // Company playbook tool (step 10): admin-only tool to update playbook settings
   registerPlaybookTool(server, caller);
